@@ -301,7 +301,46 @@ body.dwgopen{overflow:hidden}
 .qn3.ng{background:#FDECEA;color:#8E1B1B;border:1px solid #E57373}
 .qn3 code{font-family:var(--f-mono);word-break:break-all}
 .qn3 a{font-family:var(--f-mono);margin-right:6px}
-@media (max-width:860px){ .qrb3{min-height:44px;padding:0 14px} }</style>
+@media (max-width:860px){ .qrb3{min-height:44px;padding:0 14px} }
+/* (27/12/2026) khung kết quả: điểm đầu / điểm cuối của Drawing No (đoạn ống trên 2D) */
+.runs3{display:grid;gap:6px;margin:8px 0 4px}
+.run3{border-left:3px solid var(--hot);padding:4px 8px;border-radius:0 6px 6px 0;background:rgba(255,77,0,.06)}
+.run3.e,.run3.m{border-left-color:var(--pt2);background:rgba(123,47,191,.06)}
+.run3.m{opacity:.85}
+.run3 .t{font-size:12px;font-weight:700;color:var(--hot);letter-spacing:.02em}
+.run3.e .t,.run3.m .t{color:var(--pt2)}
+.run3 .t span{font-weight:600;color:var(--muted);font-family:var(--f-mono);font-size:11.5px}
+.run3 .c{font-family:var(--f-mono);font-size:13.5px;font-weight:700;word-break:break-word}
+.run3 .g{font-size:12px;color:var(--muted)}
+/* (27/12/2026) tìm theo spool + thẻ Drawing No ở 3D */
+.tg3.sp{background:#0E7490}
+.sw3{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.sp4{border-left:3px solid #29A066;padding:4px 8px;margin:8px 0 6px;border-radius:0 6px 6px 0;background:rgba(41,160,102,.07)}
+.sp4 .c{font-family:var(--f-mono);font-size:13.5px;font-weight:700;word-break:break-word}
+.sp4 .g{font-size:12px;color:var(--muted);margin-top:2px}
+.sp3.on{outline:2px solid #29A066;outline-offset:1px;border-radius:3px;font-weight:700}
+/* (28/12/2026) điểm đầu / cuối spool ước tính (bảng CUT PIPE LENGTH) · tìm theo Line: danh sách drawing của line */
+.run3.s{border-left-color:#29A066;background:rgba(41,160,102,.08)}
+.run3.s .t{color:#1D7A4C}
+:root[data-theme="dark"] .run3.s .t{color:#5FD39A}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .run3.s .t{color:#5FD39A} }
+.g3{font-size:12px;color:var(--muted);margin-top:2px}
+.lns4{display:grid;gap:6px;margin-top:6px}
+.ln4{border-left:3px solid var(--line);padding:3px 8px;font-size:12.5px}
+.ln4 b{font-family:var(--f-mono)}
+.ln4 span{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);word-break:break-word}
+.ln4 .g{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+/* (28/12/2026) đường đi 2D chưa khớp ISO: cảnh báo rõ (nét đứt trên mặt bằng) */
+.warn3{margin-top:8px;padding:6px 8px;border-left:3px solid #D97706;background:rgba(217,119,6,.10);border-radius:0 6px 6px 0;font-size:12px;line-height:1.45;word-break:break-word}
+.warn3 b{color:#B45309}
+:root[data-theme="dark"] .warn3 b{color:#FBBF24}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .warn3 b{color:#FBBF24} }
+.w3{font-style:normal;font-size:11.5px;color:#B45309;font-weight:700}
+:root[data-theme="dark"] .w3{color:#FBBF24}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .w3{color:#FBBF24} }
+.btn3row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn3row button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font:600 13px var(--f-display,inherit);cursor:pointer;color:inherit}
+.btn3row .ln3{border-color:#29A066;color:#1D7A4C}</style>
 
 </head>
 <body>
@@ -337,9 +376,9 @@ body.dwgopen{overflow:hidden}
     <section class="box b-in">
       <h2>Tìm kiếm</h2>
       <div class="field">
-        <label class="fl" for="iName">Tìm test package · line · drawing no</label>
+        <label class="fl" for="iName">Tìm drawing no · spool · line</label>
         <div class="clr-wrap">
-          <input type="text" id="iName" placeholder="Gõ số line hoặc drawing no (ít nhất 2 ký tự)" autocomplete="off" enterkeyhint="search">
+          <input type="text" id="iName" placeholder="Gõ số drawing no, spool hoặc line (ít nhất 2 ký tự)" autocomplete="off" enterkeyhint="search">
           <button type="button" class="clr" id="bClr" title="Xóa nội dung" aria-label="Xóa nội dung" hidden>✕</button>
         </div>
         <datalist id="supList"></datalist>
@@ -854,7 +893,7 @@ function search(){
   const q = $('iName').value.trim();
   if (S.src==='name' && q){
     const r = findSups(q);
-    if (!r.length){ toast('Không tìm thấy line / drawing no này'); return; }
+    if (!r.length){ toast('Không tìm thấy drawing no / spool / line này'); return; }
     const s=r[0]; const p={name:s[0], W:s[3], N:s[2], U:s[4]};
     fillInputs(p); addPoint(p); updClr();
     if (r.length>1) toast(`Có ${r.length} kết quả khớp — đang hiện ${s[0]}`);
@@ -862,7 +901,7 @@ function search(){
   }
   // tìm theo tọa độ
   const W = parseFloat($('iW').value), N = parseFloat($('iN').value), Uv = $('iU').value.trim();
-  if (isNaN(W) || isNaN(N)){ toast(S.src==='name' ? 'Nhập tên line / drawing no hoặc W và N' : 'Cần nhập W và N'); return; }
+  if (isNaN(W) || isNaN(N)){ toast(S.src==='name' ? 'Nhập drawing no / spool / line hoặc W và N' : 'Cần nhập W và N'); return; }
   // nếu W/N đã đổi khỏi support đang hiện, độ cao U cũ (của support) không còn đúng — bỏ đi
   const cur = S.pts[S.act];
   const moved = !cur || Math.round(cur.W)!==Math.round(W) || Math.round(cur.N)!==Math.round(N);
@@ -1085,6 +1124,7 @@ void main(){
     const b3=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,c.idx,gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     c.ebo=b3; if (c.k==='P') c.idxKeep=c.idx;   // ống: giữ chỉ mục để dựng bộ vẽ theo tình trạng spool (15/12/2026)
+    if (c.k==='P') c.posKeep=c.pos.slice();       // (27/12/2026) + tọa độ đỉnh (~12 MB) để vẽ đường đi của ống trên mặt bằng 2D
     c.vao=vao; c.count=c.idx.length; c.pos=c.ids=c.idx=null; // giải phóng bộ nhớ JS
     if (c.k==='P') buildSpBufs();
   }
@@ -1177,6 +1217,9 @@ void main(){
     gl.uniform1i(st.U.uPick,pick||0);
     // (25/12/2026) ĐƯỜNG VẼ GIỐNG HỆT bản Piping Support: vật thể đặc ghi depth -> sàn/kết cấu che đúng. Theo yêu cầu người dùng đã BỎ thanh "S mờ" và "Làm mờ": Structure luôn đặc (st.sAlpha=1 cố định, nhánh mờ bên dưới không chạy). Đã bỏ nhánh "mờ phần còn lại" (ghostA, 20/11) vì làm đối tượng chọn luôn nổi trên sàn (nhìn xuyên deck) và làm tối kết cấu.
     const fade=st.sAlpha<0.999;
+    // (27/12/2026) đang tìm 1 Drawing No: line chứa nó chỉ vẽ trong hộp quanh bản vẽ (các line/đối tượng khác không đổi)
+    const dwc=dw3(), NB=[-BIG,-BIG,-BIG], PB=[BIG,BIG,BIG];
+    const clipI=(k,i)=>{ const cb=(k==='P'&&dwc&&i===dwc.li)?dwc:null; gl.uniform3fv(st.U.uBmin,cb?cb.mn:NB); gl.uniform3fv(st.U.uBmax,cb?cb.mx:PB); };
     const drawDisc=(d,ci)=>{
       const c=st.ch[d.k]; if(!c||!c.vao) return;
       const all=!!st.show[d.k], fs=st.focusSet[d.k];
@@ -1184,8 +1227,8 @@ void main(){
       if (st.hideRest && hasSel() && d.k!=='S'){
         if (!fs||!fs.length) return;
         gl.uniform1ui(st.U.uChunk,ci+1); gl.uniform1ui(st.U.uSel,(st.sel&&st.sel.k===d.k)?st.sel.i:0xFFFFFFFF);
-        gl.bindVertexArray(c.vao); gl.uniform3fv(st.U.uBmin,[-BIG,-BIG,-BIG]); gl.uniform3fv(st.U.uBmax,[BIG,BIG,BIG]);
-        for (const i of fs){ gl.uniform3fv(st.U.uCol,colOf(d,c,i)); gl.drawElements(gl.TRIANGLES,c.oCnt[i],gl.UNSIGNED_INT,c.oStart[i]*4); }
+        gl.bindVertexArray(c.vao);
+        for (const i of fs){ clipI(d.k,i); gl.uniform3fv(st.U.uCol,colOf(d,c,i)); gl.drawElements(gl.TRIANGLES,c.oCnt[i],gl.UNSIGNED_INT,c.oStart[i]*4); }
         gl.uniform3fv(st.U.uBmin,mn); gl.uniform3fv(st.U.uBmax,mx);
         return;
       }
@@ -1201,8 +1244,7 @@ void main(){
       } else if (all) gl.drawElements(gl.TRIANGLES,c.count,gl.UNSIGNED_INT,0);
       // ống/support đang tìm: luôn vẽ đủ, không bị cắt theo dải sàn
       if (FOCUS_ONLY[d.k] && fs && fs.length){
-        gl.uniform3fv(st.U.uBmin,[-BIG,-BIG,-BIG]); gl.uniform3fv(st.U.uBmax,[BIG,BIG,BIG]);
-        for (const i of fs){ gl.uniform3fv(st.U.uCol,colOf(d,c,i)); gl.drawElements(gl.TRIANGLES,c.oCnt[i],gl.UNSIGNED_INT,c.oStart[i]*4); }
+        for (const i of fs){ clipI(d.k,i); gl.uniform3fv(st.U.uCol,colOf(d,c,i)); gl.drawElements(gl.TRIANGLES,c.oCnt[i],gl.UNSIGNED_INT,c.oStart[i]*4); }
         gl.uniform3fv(st.U.uBmin,mn); gl.uniform3fv(st.U.uBmax,mx);
       }
     };
@@ -1218,7 +1260,7 @@ void main(){
       gl.uniform3fv(st.U.uBmin,[-BIG,-BIG,-BIG]); gl.uniform3fv(st.U.uBmax,[BIG,BIG,BIG]);
       DISC.forEach((d,ci)=>{ const c=st.ch[d.k], fs=st.focusSet[d.k]; if(!FOCUS_ONLY[d.k]||!c||!c.vao||!fs||!fs.length) return;
         gl.uniform3fv(st.U.uCol,d.col); gl.uniform1ui(st.U.uChunk,ci+1); gl.uniform1ui(st.U.uSel,(st.sel&&st.sel.k===d.k)?st.sel.i:0xFFFFFFFF);
-        gl.bindVertexArray(c.vao); for (const i of fs){ gl.uniform3fv(st.U.uCol,colOf(d,c,i)); gl.drawElements(gl.TRIANGLES,c.oCnt[i],gl.UNSIGNED_INT,c.oStart[i]*4); } });
+        gl.bindVertexArray(c.vao); for (const i of fs){ clipI(d.k,i); gl.uniform3fv(st.U.uCol,colOf(d,c,i)); gl.drawElements(gl.TRIANGLES,c.oCnt[i],gl.UNSIGNED_INT,c.oStart[i]*4); } });
       gl.depthFunc(gl.LESS); gl.uniform3fv(st.U.uBmin,mn); gl.uniform3fv(st.U.uBmax,mx);
     }
     gl.bindVertexArray(null);
@@ -1278,6 +1320,9 @@ void main(){
       parse(c,ab); upload(c); c.status='ok'; c.info=info;
       updateFocusSet();
       { const p=S.pts[S.act]; if (p&&p.name&&!st.sel) selectByName(p.name); }
+      // (27/12/2026) đang tìm 1 Drawing No mà khối ống (P) tải sau lúc focus (mở bằng link): dựng lại khung bản vẽ + thẻ + camera
+      if (k==='P' && st.inited && S.mode==='3d' && !(st.pick&&st.pick.dwg)){ const p=S.pts[S.act]; if (p && dw3()) focus(p); }
+      if (k==='P' && S.mode!=='3d'){ try{ draw(); }catch(e){} }   // 2D: có khối ống -> vẽ lại đường đi của bản vẽ đang xem
       if (!st.inited){ st.inited=true; afterFirst(); }
       st.dirty=true; legend(); loop();
     }catch(e){ c.status='err'; c.err=(e&&e.name==='OperationError')?'Sai mật khẩu / dữ liệu 3D không khớp':(e.message||String(e)); legend(); }
@@ -1393,6 +1438,10 @@ void main(){
     st.cam.t=loc(p.W,p.N,p.U!=null&&!isNaN(p.U)?p.U:(p.lay?p.lay.tos:0));
     st.cam.dist=14000; st.pick=null;
     st.lastNm=p.name||''; updateFocusSet(); selectByName(p.name);
+    // (27/12/2026) Drawing No / spool: chỉ điểm đầu + điểm cuối của đúng bản vẽ đó, camera vừa khung bản vẽ
+    const D=dw3();
+    if (D){ st.pick=dwPick3(D); fitBox([D.mn[0]-800,D.mn[1]-800,D.mn[2]-600,D.mx[0]+800,D.mx[1]+800,D.mx[2]+600]);
+      if (S.mode==='3d') info(st.sel); st.dirty=true; loop(); return; }
     // (15/12/2026) khung thông tin dưới đáy theo đối tượng vừa tìm (trước đây giữ tên item chạm lần trước -> tưởng tìm ra ống khác)
     if (S.mode==='3d'){ st.pick=st.sel?pickPoint(st.sel):null; info(st.sel); }
     st.dirty=true; loop();
@@ -1492,7 +1541,9 @@ void main(){
     if(!h){ ro.classList.add('idle'); ro.innerHTML='<span style="color:var(--muted)">Bấm vào đối tượng để xem tên · kéo chuột trái / 1 ngón để xoay · chuột phải hoặc Shift+kéo để di chuyển · lăn chuột / 2 ngón để thu phóng</span>'; return; }
     const m=st.ch[h.k].meta, o=h.i*6, bb=m.bb;
     const W1=W0-bb[o+3], W2=W0-bb[o], N1=bb[o+1]+N0, N2=bb[o+4]+N0;
-    ro.innerHTML=`<b>${esc(m.name[h.i].replace(/^\//,''))}</b> <span style="color:var(--muted)">${esc(m.groups[m.g[h.i]])}</span><br>`+
+    ro.innerHTML=(st.pick&&st.pick.dwg   // (27/12/2026) tìm theo Drawing No: tiêu đề là số bản vẽ, dòng tọa độ chỉ của bản vẽ đó
+        ? `<b>${esc(st.pick.dwg)}</b> <span style="color:var(--muted)">· line ${esc(m.name[h.i].replace(/^\//,''))}</span><br>`
+        : `<b>${esc(m.name[h.i].replace(/^\//,''))}</b> <span style="color:var(--muted)">${esc(m.groups[m.g[h.i]])}</span><br>`)+
       (st.pick ? `<div class="pk3">`+st.pick.map(k=>`<div title="${esc(k.sN)} ${esc(k.gN.n)} · ${esc(k.sW)} ${esc(k.gW.n)}">${esc(k.name)}${k.draft?' <small style="color:#B88A00">DRAFT</small>':''} · W ${fmt(k.W)} · N ${fmt(k.N)} · U ${k.U==null?'–':fmt(k.U)} · <b>${esc(k.gN.n)}</b>: ${fmt(Math.abs(k.gN.d))} · <b>${esc(k.gW.n)}</b>: ${fmt(Math.abs(k.gW.d))}</div>`).join('')+`</div>`
       : `<span style="color:var(--muted)">Không có tọa độ trong dữ liệu cho item này</span>`);
   }
@@ -1524,6 +1575,14 @@ void main(){
      spool\Cap_nhat_ISO.ps1 đọc ISO đã phát hành (Y:\...\03.Isometric) -> 3d/ISO.bin: [[Drawing No, "rev NN", N, W, EL],…].
      Thêm vào danh sách tìm kiếm; bản chính thức THAY dòng DRAFT cùng số bản vẽ (kể cả khi DRAFT nạp sau). */
   st.iso=new Set();
+  // (27/12/2026) skey(Drawing No) -> {a:điểm đầu, e:[điểm cuối/nhánh]} mỗi điểm {W,N,U,l:"nhãn CONT/CONN"} - xem mục ĐOẠN ỐNG 2D
+  st.isoEnds=new Map();
+  // (28/12/2026) bảng CUT PIPE LENGTH (r[7]): skey(Drawing No) -> [{sp, n:số đoạn, len, ex}] · spKey(spool) -> {sp, dw, pcs:[...]}
+  st.isoCut=new Map(); st.spCut=new Map();
+  st.isoEl=new Map();   // (28/12/2026) skey(Drawing No) -> [EL trên ISO] (r[8]) - soát đường đi 2D
+  st.isoA45=new Set();  //   bản vẽ có co 45° (r[9])
+  // tên spool kèm số đoạn ống cắt như trên bản vẽ, vd. CGD-6"-PF-D1O-1311-5P1-07<10>
+  function spDisp(sp){ const o=st.spCut.get(spKey(sp)); return String(sp)+(o?o.pcs.map(c=>`<${c.n}>`).join(''):''); }
   function isoMerge(){
     if (!st.iso.size) return;
     for (let i=SUPS.length-1;i>=0;i--){ const r=SUPS[i]; if (r[1]==='DRAFT' && st.iso.has(skey(r[0]))) SUPS.splice(i,1); }
@@ -1534,11 +1593,22 @@ void main(){
     if (st.key){ const u=new Uint8Array(ab); ab=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},st.key,u.slice(12)); }
     ab=await new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const rows=JSON.parse(new TextDecoder().decode(ab)); if(!Array.isArray(rows)) return;
-    for (const r of rows) st.iso.add(skey(r[0]));
+    const num=v=>(v==null||v==='')?null:+v;
+    for (const r of rows){ st.iso.add(skey(r[0]));
+      if (Array.isArray(r[5]) && r[5].length) st.isoEnds.set(skey(r[0]), {
+        a:{W:+r[3], N:+r[2], U:num(r[4]), l:String(r[6]||'')},
+        e:r[5].filter(q=>Array.isArray(q)&&q.length>=2).map(q=>({W:+q[1], N:+q[0], U:num(q[2]), l:String(q[3]||'')})) });
+      if (Array.isArray(r[7]) && r[7].length){
+        const L=r[7].filter(q=>Array.isArray(q)&&q.length>=3).map(q=>({sp:String(q[0]), n:+q[1], len:+q[2], ex:+(q[3]||0)}));
+        st.isoCut.set(skey(r[0]), L);
+        for (const c of L){ const k=spKey(c.sp); const o=st.spCut.get(k)||{sp:c.sp, dw:String(r[0]), pcs:[]}; o.pcs.push(c); st.spCut.set(k,o); } }
+      if (Array.isArray(r[8]) && r[8].length) st.isoEl.set(skey(r[0]), r[8].map(Number).filter(v=>!isNaN(v)));
+      if (r[9]===1) st.isoA45.add(skey(r[0])); }
     isoMerge();
     const have=new Set(SUPS.map(r=>skey(r[0]))); for (const r of rows) if(!have.has(skey(r[0]))) SUPS.push(r);
     $('supList').innerHTML=SUPS.map(r=>`<option value="${esc(r[0])}">`).join('');
     try{ if (st.sel) showCard(st.sel); }catch(e){}
+    try{ runReady(); }catch(e){}   // đang mở sẵn 1 Drawing No (link #p=...) -> vẽ lại thành đoạn ống
   }catch(e){ console.warn('Không tải được ISO chính thức', e); } })();
   const revTag=r=>r[1]==='DRAFT'?'<b class="dr3">DRAFT</b> · ':(r[1]?`<b class="of3">${esc(r[1])}</b> · `:'');
   function pidOf(line){
@@ -1585,6 +1655,34 @@ void main(){
       : !st.pid ? '<span class="na3">chưa có dữ liệu</span>'
       : !pid ? '<span class="na3">không thấy line này trên P&amp;ID</span>'
       : pid.map(p=>`<div><b>${esc(p[0])}</b>${p[1]?` <span style="color:var(--muted)">· ${esc(p[1])}</span>`:''}</div>`).join('');
+    // (27/12/2026) đang tìm 1 Drawing No của line này (ô tìm / spool / danh sách): thẻ CHỈ của bản vẽ đó + nút "Xem cả line"
+    const D=dw3();
+    if (D && skey(D.name)===cur && cur.startsWith(lk+'-')){
+      const L0=D.p.lay||S.lay, spOn=D.p.sp?spKey(D.p.sp):'';
+      const ptH=q=>{ const g=nearG(q,L0);
+        return `<div class="run3 ${q.start?'a':'e'}"><div class="t">${capV(q.ten)}${q.l?` · <span>${esc(q.l)}</span>`:''}</div><div class="c">${esc(cTxt(q))}</div>`+
+          `<div class="g">Trục <b>${esc(g.gN.n)}</b>: ${fmt(Math.abs(g.gN.d))} mm · trục <b>${esc(g.gW.n)}</b>: ${fmt(Math.abs(g.gW.d))} mm${deckTxt(q)}</div></div>`; };
+      const spD=spOnDw(D.name);
+      if (st.spst===null) loadSpst();
+      let c=`<div class="ck3">Drawing No</div><div class="cn3">${esc(D.name)}</div>`+
+        `<dl class="kv3">${D.rev&&D.rev!=='DRAFT'?`<dt>Rev</dt><dd>${esc(D.rev)}</dd>`:''}<dt>Line</dt><dd>${esc(name)}</dd>`+
+        `<dt>Nhóm</dt><dd>${esc(grp)}${l2?' · '+esc(l2):''}</dd><dt>P&amp;ID</dt><dd>${pidH}</dd></dl>`+
+        `<div class="runs3">${D.pts.filter(q=>q.start||q.leaf).map(ptH).join('')}</div>`+
+        `<div class="gh3">Spool trên bản vẽ${spD.length?` (${spD.length})`:''}</div>`+
+        (spD.length ? `<div class="lst3 sps3">${spD.map(r=>spH(r).replace('class="sp3"',`class="sp3${spKey(r[0])===spOn?' on':''}"`)).join('')}</div>`
+          : `<div class="na3" style="font-size:12.5px">${st.spst==null?'đang tải…':'chưa có spool của bản vẽ này trong file monitoring'}</div>`)+
+        `<div class="btn3row"><button type="button" class="dwb3" data-dw="${esc(D.name)}">Bản vẽ</button>`+
+        `<button type="button" class="ln3" title="Hiện cả line và mọi Drawing No của line">Xem cả line · ${sp.length} bản vẽ</button></div>`;
+      el.innerHTML=c; el.hidden=false;
+      el.querySelectorAll('.dwb3').forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDwg(b.dataset.dw); });
+      el.querySelector('.ln3').onclick=()=>{ const bb=m.bb, o=h.i*6, g=1500;
+        const pl={name, W:Math.round(W0-(bb[o]+bb[o+3])/2), N:Math.round((bb[o+1]+bb[o+4])/2+N0), U:Math.round((bb[o+2]+bb[o+5])/2)};
+        $('iName').value=name; S.src='name'; try{ updClr(); }catch(e){} fillInputs(pl); addPoint(pl);
+        setTimeout(()=>fitBox([bb[o]-st.org[0]-g,bb[o+1]-st.org[1]-g,bb[o+2]-st.org[2]-g,bb[o+3]-st.org[0]+g,bb[o+4]-st.org[1]+g,bb[o+5]-st.org[2]+g]),0);
+        st.sel=h; showCard(h); };
+      if (st.pid==null) loadPid().then(()=>{ if (st.sel===h) showCard(h); });
+      return;
+    }
     h2+=`<dl class="kv3"><dt>Line</dt><dd>${esc(name)}</dd><dt>Nhóm</dt><dd>${esc(grp)}${l2?' · '+esc(l2):''}</dd>`+
         `<dt>P&amp;ID</dt><dd>${pidH}</dd>`+
         `<dt>Test package</dt><dd class="na3">chưa có dữ liệu</dd>`+
@@ -1668,8 +1766,24 @@ void main(){
       lab(s[0]+9,s[1],q.short,'#fff',sel?C.hot:C.pt2);
     }
     lblDraw();
+    // (27/12/2026) đang tìm 1 Drawing No: đoạn nối thẳng giữa các điểm tọa độ (đúng cao độ), dóng trục + ô vuông ở điểm cuối
+    //   (ống thật = phần line đang sáng trong hộp cắt). Điểm đầu do khối "điểm đang chọn" bên dưới vẽ.
+    const D=(st.pick&&st.pick.dwg)?dw3():null;
+    if (D){
+      if (D.T){ oc.save(); oc.strokeStyle=C.hot; oc.lineWidth=2.5; oc.setLineDash([8,5]);
+        for (const [i,j] of D.T.ed){ const a=D.pts[i], b=D.pts[j], A=project(vpm,loc(a.W,a.N,a.Ud)), B=project(vpm,loc(b.W,b.N,b.Ud));
+          if (A&&B){ oc.beginPath(); oc.moveTo(A[0],A[1]); oc.lineTo(B[0],B[1]); oc.stroke(); } }
+        oc.restore(); }
+      for (const k of st.pick) if (!k.start) dimTo(k.W,k.N,k.Ud,k.gN,k.gW);
+      lblDraw();
+      for (const q of D.pts){ if (q.start) continue; const s=project(vpm,loc(q.W,q.N,q.Ud)); if(!s) continue;
+        oc.save(); oc.lineWidth=2.5; oc.beginPath();
+        if (q.leaf){ oc.arc(s[0],s[1],7,0,7); oc.fillStyle=C.pt2; oc.strokeStyle='#fff'; }   // điểm cuối: chấm tròn tím như điểm đầu
+        else { oc.arc(s[0],s[1],4.5,0,7); oc.fillStyle=C.panel; oc.strokeStyle=C.pt2; }
+        oc.fill(); oc.stroke(); oc.restore(); }
+    }
     // item vừa chạm: tọa độ theo dữ liệu (support / spool_draft) + kích thước tới trục gần nhất
-    if (st.pick){ const ks=st.pick.slice(0,6);
+    if (st.pick && !st.pick.dwg){ const ks=st.pick.slice(0,6);
       for (const k of ks) dimTo(k.W,k.N,k.Ud,k.gN,k.gW);
       lblDraw();
       for (const k of ks){ const s=project(vpm,loc(k.W,k.N,k.Ud)); if(!s) continue;
@@ -1690,6 +1804,24 @@ void main(){
         if (p.U!=null&&!isNaN(p.U)) lab(s[0]+12,s[1]+18,'U '+fmt(p.U),'#fff',C.dim);
       }
     }
+    // (27/12/2026) khung tọa độ như trên bản vẽ (W · N · EL) cho điểm đầu + điểm cuối; tìm theo spool: thêm khung SPOOL
+    if (D && p){
+      const placed=[], S0=D.pts.map(q=>project(vpm,loc(q.W,q.N,q.Ud)));
+      for (const s of S0) if (s) placed.push({bx:s[0]-15,by:s[1]-15,w:30,h:30});
+      if (S0[0]){ if (p.name) placed.push(lblRect(S0[0][0]-12,S0[0][1]+18,p.name.slice(0,34),'right','middle',12));
+        if (p.U!=null&&!isNaN(p.U)) placed.push(lblRect(S0[0][0]+12,S0[0][1]+18,'U '+fmt(p.U),'left','middle',12)); }
+      // cao độ điểm cuối (như "U ..." của điểm đầu)
+      for (const q of D.pts){ const s=S0[q.i]; if (!s || !q.leaf || q.U==null || isNaN(q.U)) continue;
+        const t='U '+fmt(q.U); let at=[s[0]+12,s[1]+18,'left'];
+        for (const c of [[s[0]+12,s[1]+18,'left'],[s[0]-12,s[1]+18,'right'],[s[0]+12,s[1]-18,'left'],[s[0]-12,s[1]-18,'right']]){ if (!hitR(lblRect(c[0],c[1],t,c[2],'middle',12),placed)){ at=c; break; } }
+        placed.push(lblRect(at[0],at[1],t,at[2],'middle',12)); lab(at[0],at[1],t,'#fff',C.dim,at[2]); }
+      for (const q of D.pts){ const s=S0[q.i]; if (!s || !(q.start||q.leaf)) continue;
+        let cx=0, cy=0, n=0; for (const j of (D.T?D.T.nb[q.i]:[])){ const t=S0[j]; if(t){ cx+=t[0]; cy+=t[1]; n++; } }
+        const dir=n?unitV(s[0]-cx/n,s[1]-cy/n,q.start?-.7:.7,q.start?-.7:.7):{x:-.7,y:-.7};
+        runBox(s[0],s[1],dir,q.ten+(q.l?' · '+q.l:''),cTxt(q),q.start?C.hot:C.pt2,placed,W,H,oc); }
+      if (p.sp){ const l=spLines(p), e=D.T&&D.T.ed[0], a=e?S0[e[0]]:S0[0], b=e?S0[e[1]]:S0[0];
+        if (a&&b) runBox((a[0]+b[0])/2,(a[1]+b[1])/2,e?unitV(-(b[1]-a[1]),b[0]-a[0],0,-1):{x:.7,y:-.7},l[0],l[1],SPC,placed,W,H,oc); }
+    }
     // la bàn: hướng Bắc (N+) và Tây (W+ = -X)
     const cx=W-56, cy=H-56, bs=vpm.b, ax=(v,l,col)=>{ const sx=dot3(v,bs.r), sy=dot3(v,bs.u), L=Math.hypot(sx,sy);
       oc.strokeStyle=col; oc.fillStyle=col; oc.lineWidth=2; oc.beginPath(); oc.moveTo(cx,cy); oc.lineTo(cx+sx*30,cy-sy*30); oc.stroke();
@@ -1699,6 +1831,8 @@ void main(){
 
   /* ---------- giao diện ---------- */
   function renderTabs3(){
+    // (27/12/2026) đang ở 2D thì KHÔNG ghi đè tab sàn 2D (khối ống P nạp ngầm ở 2D -> focus/setBandFor từng thay tab bằng dải 3D)
+    if (S.mode!=='3d') return;
     $('tabs').innerHTML = BANDS.map(b=>`<button data-b="${b.k}" class="${b===st.band?'on':''}" title="${b.name}">${b.k==='ALL'?'Tất cả':b.k}${b.z1!=null&&b.z1>-BIG?`<small>≥${(b.z1/1000).toFixed(1)}</small>`:''}</button>`).join('');
     $('tabs').querySelectorAll('button').forEach(x=>x.onclick=()=>{ st.band=BANDS.find(b=>b.k===x.dataset.b); renderTabs3(); fit(); });
   }
@@ -1801,8 +1935,12 @@ void main(){
   (function(){
     const inp=$('iName'); if(!inp) return;
     const field=inp.closest('.field'); if(!field) return;
-    const CATS=[{k:'all',n:'Tất cả'},{k:'tp',n:'Test package'},{k:'line',n:'Line'},{k:'spool',n:'Drawing No'}];   // (21/11/2026) bỏ Iso, Spool -> Drawing No
-    const TAG={tp:'GÓI',line:'LINE',spool:'DWG'};
+    // (21/11/2026) bỏ Iso, Spool -> Drawing No. (27/12/2026) thêm lại nhóm Spool = số spool trong file monitoring (khối SPST),
+    //   chọn spool -> hiện Drawing No chứa spool đó (ISO chỉ ghi tọa độ ở 2 đầu bản vẽ, không có tọa độ riêng từng spool).
+    //   (27/12/2026) giai đoạn chế tạo / lắp đặt: ưu tiên tìm bản vẽ -> Drawing No đứng đầu (nút lọc + nhóm kết quả), rồi Spool, Line, Test package.
+    const CATS=[{k:'all',n:'Tất cả'},{k:'spool',n:'Drawing No'},{k:'sp',n:'Spool'},{k:'line',n:'Line'},{k:'tp',n:'Test package'}];
+    const TAG={tp:'GÓI',line:'LINE',sp:'SPOOL',spool:'DWG'};
+    const GR=['spool','sp','line','tp'];
     const box=document.createElement('div'); box.className='sr3';
     box.innerHTML=`<div class="chips3">${CATS.map(c=>`<button type="button" data-c="${c.k}" class="${c.k==='all'?'on':''}">${c.n}<small></small></button>`).join('')}</div>`+
       `<div class="hint3"></div><div class="res3" role="listbox" hidden></div>`;
@@ -1813,22 +1951,29 @@ void main(){
     // chỉ mục tìm kiếm (dựng lại khi dữ liệu thay đổi)
     let idx=null, idxSig='';
     function buildIdx(){
-      const P=st.ch.P, sig=(P&&P.meta?P.meta.name.length:0)+'|'+SUPS.length;
+      const P=st.ch.P, sig=(P&&P.meta?P.meta.name.length:0)+'|'+SUPS.length+'|'+(st.spst?st.spst.size:0)+'|'+st.spCut.size;
       if (idx && sig===idxSig) return idx;
-      const L=[], SP=[], IS=[];
+      const L=[], SP=[], SO=[];
       if (P&&P.meta) P.meta.name.forEach((n,i)=>L.push({c:'line',name:n.replace(/^\//,''),k:key(n),i,grp:P.meta.groups[P.meta.g[i]]}));
       for (const r of SUPS){ const n=String(r[0]); if(!n) continue;
         if (isDwg(r)) SP.push({c:'spool',name:n,k:key(n),r}); }   // chỉ Drawing No; tên support (PS-...) không đưa vào tìm kiếm
+      // (27/12/2026) spool trong file monitoring: r[0] = số spool, r[10] = Drawing No chứa spool
+      //   (28/12/2026) + spool trong bảng CUT PIPE LENGTH của ISO; tên hiện kèm số đoạn ống cắt (…-07<10>), bản vẽ lấy theo bảng cắt
+      const seenSp=new Set();
+      const dwOf=(c,r)=>{ const a=c&&c.dw, b=r&&String(r[10]||''); return (a&&dwRow(a)) ? a : (b||a||''); };
+      if (st.spst) for (const r of st.spst.values()){ const k0=spKey(r[0]), c=st.spCut.get(k0), d=spDisp(r[0]); seenSp.add(k0);
+        SO.push({c:'sp',name:String(r[0]),disp:d,k:key(d),k2:key(r[0]),r,dw:dwOf(c,r)}); }
+      for (const [k0,c] of st.spCut) if (!seenSp.has(k0)){ const d=spDisp(c.sp); SO.push({c:'sp',name:c.sp,disp:d,k:key(d),k2:key(c.sp),r:null,dw:dwOf(c,null)}); }
       // số drawing của mỗi line (để ghi kèm kết quả line)
       const cnt=new Map(); for (const x of SP){ for (const l of L){ if (x.k.startsWith(l.k+'-')){ const o=cnt.get(l.k)||{s:0}; o.s++; cnt.set(l.k,o); break; } } }
       for (const l of L) l.cnt=cnt.get(l.k);
-      idx={line:L,spool:SP,tp:[]}; idxSig=sig; return idx;
+      idx={line:L,sp:SO,spool:SP,tp:[]}; idxSig=sig; return idx;
     }
     function score(k,q){ if(k===q) return 0; if(k.startsWith(q)) return 1; if(k.endsWith(q)||k.includes('-'+q)) return 2; return 3; }
     function query(){
       const raw=inp.value.trim(), toks=raw.split(/\s+/).map(key).filter(Boolean), q=key(raw);
       const I=buildIdx(), out={};
-      for (const c of ['tp','line','spool']){
+      for (const c of GR){
         out[c]=q.length<2?[]:I[c].filter(x=>toks.every(t=>x.k.includes(t))).map(x=>[score(x.k,toks[0]||q),x]).sort((a,b)=>a[0]-b[0]||a[1].k.length-b[1].k.length||a[1].k.localeCompare(b[1].k)).map(a=>a[1]);
       }
       return out;
@@ -1836,14 +1981,16 @@ void main(){
     function row(x,j){
       let sub='';
       if (x.c==='line') sub=`${esc(x.grp||'')} · có trên model`+(x.cnt&&x.cnt.s?` · ${x.cnt.s} drawing`:'');
+      else if (x.c==='sp'){ const s=spStat(x.name), o=spOf(s.k);   // tình trạng + bản vẽ chứa spool
+        sub=`<span class="sw3" style="background:${o.css}"></span>${esc(o.n)}${s.d?' · '+esc(s.d):''} · ${esc(x.dw.replace(/^.*-(SD-\d+)$/i,'$1')||'?')}`+(dwRow(x.dw)?'':' · <b>chưa có tọa độ</b>'); }
       else { const r=x.r; sub=revTag(r)+`W ${fmt(+r[3])} · N ${fmt(+r[2])}`+(r[4]!=null&&r[4]!==''?` · U ${fmt(+r[4])}`:''); }
-      return `<div class="it3${j===act?' on':''}" role="option" data-j="${j}"><span class="tg3 ${x.c}">${TAG[x.c]}</span><div><div class="nm3">${esc(x.name)}</div><div class="sb3">${sub}</div></div></div>`;
+      return `<div class="it3${j===act?' on':''}" role="option" data-j="${j}"><span class="tg3 ${x.c}">${TAG[x.c]}</span><div><div class="nm3">${esc(x.disp||x.name)}</div><div class="sb3">${sub}</div></div></div>`;
     }
     function render(){
       const raw=inp.value.trim(), P=st.ch.P, loadingP=!(P&&P.meta);
-      const out=query(), groups=cat==='all'?['tp','line','spool']:[cat];
+      const out=query(), groups=cat==='all'?GR:[cat];
       box.querySelectorAll('.chips3 button').forEach(b=>{ const c=b.dataset.c; b.classList.toggle('on',c===cat);
-        const n=c==='all'?['tp','line','spool'].reduce((s,g)=>s+out[g].length,0):out[c].length; b.querySelector('small').textContent=key(raw).length>=2?' '+n:''; });
+        const n=c==='all'?GR.reduce((s,g)=>s+out[g].length,0):out[c].length; b.querySelector('small').textContent=key(raw).length>=2?' '+n:''; });
       items=[]; let h='';
       for (const g of groups){ const L=out[g], lim=cat==='all'?8:300; if(!L.length) continue;
         h+=`<div class="gh3">${CATS.find(c=>c.k===g).n} (${L.length})</div>`;
@@ -1853,7 +2000,8 @@ void main(){
       if (loadingP) notes.push('đang tải danh sách line từ model 3D…');
       if (cat==='tp'||(cat==='all'&&key(raw).length>=2)) notes.push('Test package: chưa có dữ liệu');
       if (!buildIdx().spool.length && cat==='spool') notes.push('Drawing No: chưa có dữ liệu trên bản này');
-      if (key(raw).length<2){ hint.innerHTML='Gõ ít nhất 2 ký tự, ví dụ <b>8101</b>, <b>PG-F1NO</b> hoặc <b>1125-5P2-SD-0003</b>.'+(notes.length?'<br><small>'+notes.join(' · ')+'</small>':''); res.hidden=true; return; }
+      if (!buildIdx().sp.length && cat==='sp') notes.push(st.spst==null?'Spool: đang tải…':'Spool: chưa có dữ liệu trên bản này');
+      if (key(raw).length<2){ hint.innerHTML='Gõ ít nhất 2 ký tự, ví dụ <b>8101</b>, <b>PG-F1NO</b>, spool <b>3551-01</b> hoặc <b>1125-5P2-SD-0003</b>.'+(notes.length?'<br><small>'+notes.join(' · ')+'</small>':''); res.hidden=true; return; }
       hint.innerHTML=notes.length?'<small>'+notes.join(' · ')+'</small>':'';
       res.innerHTML=h||'<div class="nil3">Không có kết quả</div>'; res.hidden=false;
       res.querySelectorAll('.it3').forEach(el=>el.onclick=()=>pick(items[+el.dataset.j]));
@@ -1861,18 +2009,25 @@ void main(){
     }
     function pick(x){
       if(!x) return;
-      let p;
-      if (x.c==='line'){ const bb=st.ch.P.meta.bb, o=x.i*6;
-        p={name:x.name, W:Math.round(W0-(bb[o]+bb[o+3])/2), N:Math.round((bb[o+1]+bb[o+4])/2+N0), U:Math.round((bb[o+2]+bb[o+5])/2)}; }   // tâm hộp bao của line
+      let p, nmRes=x.name;
+      if (x.c==='line'){ const bb=st.ch.P.meta.bb, o=x.i*6, LR=lineRun(x.k);
+        // (28/12/2026) line có Drawing No (ISO): điểm đang xem = điểm đầu của line (đầu bản vẽ sheet nhỏ nhất); 2D vẽ mọi bản vẽ của line
+        if (LR) p={name:x.name, W:LR.start.q.W, N:LR.start.q.N, U:LR.start.q.U, ln:x.k};
+        else p={name:x.name, W:Math.round(W0-(bb[o]+bb[o+3])/2), N:Math.round((bb[o+1]+bb[o+4])/2+N0), U:Math.round((bb[o+2]+bb[o+5])/2)}; }   // tâm hộp bao của line
+      else if (x.c==='sp'){   // (27/12/2026) spool -> điểm của Drawing No chứa nó; p.sp giữ số spool để vẽ / ghi tình trạng
+        const d=dwRow(x.dw);
+        if (!d){ try{ toast(`Spool ${x.name}: chưa có tọa độ (bản vẽ ${x.dw||'?'} chưa có trong ISO đã đọc)`); }catch(e){} res.hidden=true; return; }
+        p={name:String(d[0]), W:+d[3], N:+d[2], U:(d[4]==null||d[4]==='')?null:+d[4], sp:x.name}; nmRes=String(d[0]); }
       else p={name:x.name, W:+x.r[3], N:+x.r[2], U:(x.r[4]==null||x.r[4]==='')?null:+x.r[4]};
-      inp.value=x.name; S.src='name'; try{ updClr(); }catch(e){}
+      inp.value=x.disp||x.name; S.src='name'; try{ updClr(); }catch(e){}
       fillInputs(p); addPoint(p);
       if (x.c==='line' && S.mode==='3d'){ const bb=st.ch.P.meta.bb, o=x.i*6, m=1500;   // line: đưa camera bao trọn cả line
         setTimeout(()=>fitBox([bb[o]-st.org[0]-m,bb[o+1]-st.org[1]-m,bb[o+2]-st.org[2]-m,bb[o+3]-st.org[0]+m,bb[o+4]-st.org[1]+m,bb[o+5]-st.org[2]+m]),0); }
       res.hidden=true; act=-1;
       // thẻ chi tiết bên trái: line của kết quả vừa chọn
-      { let li=x.c==='line'?x.i:-1; if(li<0){ const P=st.ch.P; if(P&&P.norm){ const r=resolve(x.name).find(z=>z.k==='P'); if(r) li=r.i; } }
-        if (li>=0){ st.sel={k:'P',i:li}; showCard(st.sel); if(S.mode==='3d'){ st.pick=pickPoint(st.sel); info(st.sel); } } }
+      { let li=x.c==='line'?x.i:-1; if(li<0){ const P=st.ch.P; if(P&&P.norm){ const r=resolve(nmRes).find(z=>z.k==='P'); if(r) li=r.i; } }
+        // (27/12/2026) Drawing No / spool: giữ tọa độ của đúng bản vẽ (dwPick3), không thay bằng mọi Drawing No của line
+        if (li>=0){ st.sel={k:'P',i:li}; showCard(st.sel); if(S.mode==='3d'){ const D=dw3(); st.pick=D?dwPick3(D):pickPoint(st.sel); info(st.sel); } } }
       if (matchMedia('(max-width: 860px)').matches) inp.blur();
     }
     function needP(){ const P=st.ch.P; if(P&&P.meta) return; if(P&&P.status==='loading') return;
@@ -1885,7 +2040,9 @@ void main(){
       if (res.hidden) return;
       if (e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); act=Math.max(0,Math.min(items.length-1,act+(e.key==='ArrowDown'?1:-1))); render();
         const el=res.querySelector('.it3.on'); if(el) el.scrollIntoView({block:'nearest'}); }
-      else if (e.key==='Enter'){ if(items.length){ e.preventDefault(); e.stopImmediatePropagation(); pick(items[act>=0?act:0]); } }
+      // (27/12/2026) Enter: gõ đúng nguyên tên (line / spool / bản vẽ) -> chọn đúng cái đó; không thì kết quả đầu (Drawing No ưu tiên)
+      else if (e.key==='Enter'){ if(items.length){ e.preventDefault(); e.stopImmediatePropagation();
+        const q=key(inp.value.trim()); pick(items[act>=0?act:Math.max(0,items.findIndex(x=>x.k===q||x.k2===q))]); } }
       else if (e.key==='Escape'){ res.hidden=true; }
     },true);
     box.querySelectorAll('.chips3 button').forEach(b=>b.onclick=()=>{ cat=b.dataset.c; act=-1; needP(); render(); inp.focus(); });
@@ -2188,6 +2345,916 @@ void main(){
     }
     try{ if(S.mode!=='3d') draw(); }catch(e){}
   }catch(e){ console.warn('Không tải được KCAU',e); } })();
+
+  /* ---------- (27/12/2026) 2D: DRAWING NO = ĐOẠN ỐNG NHÌN TỪ TRÊN XUỐNG ----------
+     Yêu cầu: trên 2D không chấm 1 điểm nữa mà vẽ line (mặt bằng) từ điểm đầu tới điểm cuối, ghi tọa độ như trên bản vẽ
+     (W · N · EL) và khoảng cách của CẢ 2 điểm tới trục gần nhất. Dữ liệu: st.isoEnds (khối ISO, spool\Cap_nhat_ISO.ps1).
+     Đoạn vẽ là đường THẲNG nối các điểm tọa độ ghi trên bản vẽ - không phải tuyến ống thật (co/cút giữa 2 điểm không có).
+     Bản vẽ có nhiều điểm (nhánh): nối bằng cây ngắn nhất (runTree). Chỉ móc vào hàm của bản 2D gốc
+     (drawActive / drawMulti / focusPoint / draw), không sửa file gốc Output\Website\index.html. */
+  const cW=v=>(v<0?'E ':'W ')+Math.round(Math.abs(v)), cN=v=>(v<0?'S ':'N ')+Math.round(Math.abs(v));
+  const cEL=v=>(v==null||isNaN(v))?'EL ?':'EL '+(v<0?'-':'+')+Math.round(Math.abs(v));
+  const cTxt=q=>`${cW(q.W)}  ${cN(q.N)}  ${cEL(q.U)}`;
+  // điểm đang xem đúng là điểm đầu của 1 Drawing No có điểm cuối (người dùng không sửa W/N) -> dữ liệu đoạn ống
+  function isoRun(p){
+    if (!p || !p.name || !st.isoEnds.size) return null;
+    const R=st.isoEnds.get(skey(p.name));
+    return (R && R.e.length && Math.abs(R.a.W-p.W)<2 && Math.abs(R.a.N-p.N)<2) ? R : null;
+  }
+  const nearG=(q,L)=>({gN:gridInfo(q.N,L.gN,'N').best, gW:gridInfo(q.W,L.gW,'W').best});
+  // (27/12/2026) TÌM THEO SPOOL: dòng SUPS của 1 Drawing No (có tọa độ) / các spool (file monitoring) nằm trên 1 Drawing No
+  function dwRow(n){ const k=skey(n); return k ? (SUPS.find(r=>skey(r[0])===k)||null) : null; }
+  let spDwRef=null, spDwMap=new Map();
+  function spOnDw(n){
+    if (!st.spst) return [];
+    if (spDwRef!==st.spst){ spDwRef=st.spst; spDwMap=new Map();
+      for (const r of st.spst.values()){ const k=skey(r[10]); if(!k) continue; const L=spDwMap.get(k)||[]; L.push(r); spDwMap.set(k,L); }
+      for (const L of spDwMap.values()) L.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})); }
+    return spDwMap.get(skey(n))||[];
+  }
+  const spTail=s=>String(s).split('-').pop();
+  const capV=s=>s.charAt(0)+s.slice(1).toLowerCase();
+  // sàn có TOS gần cao độ điểm nhất (lên hay xuống); trong vùng E-House xét cả các tầng E-House
+  function nearDeck(q){ if (q.U==null||isNaN(q.U)) return null;
+    const inEH=q.W>=EH_BOX.w1&&q.W<=EH_BOX.w2&&q.N>=EH_BOX.n1&&q.N<=EH_BOX.n2; let best=null;
+    for (const L of LAYOUTS){ if (L.eh&&!inEH) continue; if (!best||Math.abs(q.U-L.tos)<Math.abs(q.U-best.tos)) best=L; }
+    return best; }
+  // cao độ so với sàn gần đó (như nhãn "MD: 664" trên 2D)
+  function deckTxt(q){ if (q.U==null||isNaN(q.U)) return ''; const L=nearDeck(q); if(!L) return ''; const d=q.U-L.tos;
+    return ` · <b>${esc(L.k)}</b>: ${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))} mm`; }
+  /* (27/12/2026) 3D: tìm theo Drawing No (hoặc spool) -> CHỈ bản vẽ đó: các điểm tọa độ của bản vẽ, đoạn nối, hộp cắt cho line
+     chứa nó (line chỉ hiện phần quanh bản vẽ, ±1,2 m). Tìm theo Line -> như cũ (cả line + mọi Drawing No). */
+  let dw3Key='', dw3Val=null;
+  function dw3(){
+    const p=S.pts[S.act];
+    if (!p || !p.name || !st.ch.P || !st.ch.P.map){ dw3Key=''; dw3Val=null; return null; }
+    const key=p.name+'|'+p.W+'|'+p.N+'|'+st.isoEnds.size+'|'+SUPS.length;
+    if (key===dw3Key) return dw3Val;
+    dw3Key=key; dw3Val=null;
+    const r=dwRow(p.name); if (!r || !isDwg(r) || Math.abs(+r[3]-p.W)>2 || Math.abs(+r[2]-p.N)>2) return null;
+    const h=resolve(p.name).find(z=>z.k==='P');
+    const R=isoRun(p), T=R?runTree(R):null, tos=p.lay?p.lay.tos:0;
+    const P=T?T.P:[{W:p.W,N:p.N,U:p.U,l:''}];
+    const pts=P.map((q,i)=>({W:q.W, N:q.N, U:q.U, Ud:(q.U!=null&&!isNaN(q.U))?q.U:tos, l:q.l||'', i, start:i===0,
+      leaf:i>0&&(!T||T.deg[i]<=1), ten:T?T.ten(i):'ĐIỂM ĐẦU'}));
+    let mn=[Infinity,Infinity,Infinity], mx=[-Infinity,-Infinity,-Infinity];
+    for (const q of pts){ const v=loc(q.W,q.N,q.Ud); for (let j=0;j<3;j++){ mn[j]=Math.min(mn[j],v[j]); mx[j]=Math.max(mx[j],v[j]); } }
+    mn=mn.map(v=>v-1200); mx=mx.map(v=>v+1200);
+    return dw3Val={name:String(p.name), rev:String(r[1]||''), p, T, pts, li:h?h.i:-1, mn, mx};
+  }
+  // dòng tọa độ cho khung thông tin dưới đáy 3D (cùng dạng pickPoint): điểm đầu + điểm cuối của bản vẽ
+  function dwPick3(D){
+    const L=D.p.lay||S.lay, eh=!!(L&&L.eh);
+    const rows=D.pts.filter(q=>q.start||q.leaf).map(q=>{
+      const gn=gridInfo(q.N,(L&&L.gN)||(eh?EH_N:DECK_N),'N'), gw=gridInfo(q.W,(L&&L.gW)||(eh?EH_W:DECK_W),'W');
+      return {name:capV(q.ten)+(q.l?' · '+q.l:''), draft:false, W:q.W, N:q.N, U:q.U, Ud:q.Ud, gN:gn.best, gW:gw.best,
+        sN:gn.side(gn.best.d), sW:gw.side(gw.best.d), start:q.start}; });
+    rows.dwg=D.name; return rows;
+  }
+  const SPC=(typeof APP_VARIANT!=='undefined'&&APP_VARIANT.color)||'#29A066';
+  // 2 dòng của khung SPOOL trên 2D: số spool / tình trạng + số spool cùng bản vẽ
+  function spLines(p){ const s=spStat(p.sp), o=spOf(s.k), L=spOnDw(p.name);
+    return ['SPOOL '+spDisp(p.sp), o.n+(s.d?' · '+s.d:'')+(L.length>1?` · bản vẽ có ${L.length} spool`:'')]; }
+  // nối các điểm của bản vẽ bằng cây ngắn nhất (Prim, khoảng cách 3D): bản vẽ có điểm đổi hướng không thành hình sao.
+  //   P[0] = điểm đầu. Điểm có nhãn CONT./CONN. là ĐẦU MÚT thật của bản vẽ -> luôn là lá (không nối tiếp qua nó);
+  //   chỉ điểm KHÔNG nhãn (đổi hướng giữa đường) mới làm điểm giữa. Lá = ĐIỂM CUỐI.
+  function runTree(R){
+    if (R.t) return R.t;
+    const P=[R.a,...R.e], n=P.length, inT=P.map(()=>false), best=P.map(()=>Infinity), par=P.map(()=>-1), deg=P.map(()=>0), ed=[];
+    const d=(a,b)=>Math.hypot(a.W-b.W, a.N-b.N, (a.U!=null&&b.U!=null)?a.U-b.U:0);
+    best[0]=0;
+    for (let k=0;k<n;k++){
+      let u=-1; for (let i=0;i<n;i++) if(!inT[i]&&(u<0||best[i]<best[u])) u=i;
+      inT[u]=true; if (par[u]>=0){ ed.push([par[u],u]); deg[u]++; deg[par[u]]++; }
+      if (u>0 && P[u].l) continue;   // điểm có nhãn: không làm gốc nối cho điểm khác
+      for (let i=0;i<n;i++) if(!inT[i]){ const v=d(P[u],P[i]); if(v<best[i]){ best[i]=v; par[i]=u; } }
+    }
+    const leaf=[]; for (let i=1;i<n;i++) if (deg[i]<=1) leaf.push(i);
+    const nb=P.map((_,i)=>ed.filter(e=>e[0]===i||e[1]===i).map(e=>e[0]===i?e[1]:e[0]));
+    const ten=i=>i===0?'ĐIỂM ĐẦU':deg[i]>1?'ĐIỂM GIỮA':'ĐIỂM CUỐI'+(leaf.length>1?' '+(leaf.indexOf(i)+1):'');
+    return R.t={P,ed,deg,leaf,nb,ten};
+  }
+  /* ---------- (27/12/2026) ĐƯỜNG ĐI CỦA ỐNG TRÊN 2D (hành trình spool giữa điểm đầu và điểm cuối) ----------
+     Người dùng: cần điểm đầu, điểm cuối VÀ đường đi của spool giữa 2 điểm; nét vẽ là line như đợt đầu (KHÔNG tô bóng ống kiểu 3D).
+     Lưới ống của line (khối P) quanh bản vẽ -> voxel hóa cạnh tam giác -> BFS trong lòng ống từ điểm đầu tới từng điểm cuối
+     -> đường tim (trung bình các ô có ống quanh mỗi điểm) -> rút gọn thành đường gấp khúc nối đúng tọa độ điểm đầu -> điểm cuối.
+     Chỉ phần giữa điểm đầu và điểm cuối của bản vẽ (không vẽ lố sang bản vẽ khác). Chưa có khối P / không khớp -> đoạn thẳng. */
+  const NPS_OD={0.5:21.3,0.75:26.7,1:33.4,1.5:48.3,2:60.3,2.5:73,3:88.9,4:114.3,6:168.3,8:219.1,10:273.1,12:323.9,14:355.6,
+    16:406.4,18:457,20:508,22:559,24:610,26:660,28:711,30:762,32:813,36:914};
+  function odOf(n){ const m=/^[A-Z]{3}-([\d.]+)/.exec(skey(n)); const s=m?+m[1]:2; return NPS_OD[s]||Math.max(20,s*25.4*1.1); }
+  const geoMem=new Map();
+  let pReq=false;
+  function needP2(){   // 2D cũng cần khối ống (P): nạp như ô tìm kiếm (chuẩn bị WebGL ẩn rồi tải)
+    const P=st.ch.P; if (pReq || (P&&(P.status==='ok'||P.status==='loading'))) return; pReq=true;
+    try{ if (!st.gl && (typeof DecompressionStream==='undefined' || !initGL())) return; }catch(e){ return; }
+    ensureIndex().then(()=>loadChunk('P')).catch(()=>{});
+  }
+  function runGeo(R,name){
+    const key=skey(name); if (geoMem.has(key)) return geoMem.get(key);
+    const c=st.ch.P; if (!c || c.status!=='ok' || !c.posKeep || !c.idxKeep || !c.map){ needP2(); return null; }
+    let g=false; try{ g=buildGeo(R,name,c); }catch(e){ console.warn('Không dựng được đường đi của ống', name, e); g=false; }
+    geoMem.set(key,g); return g;
+  }
+  function buildGeo(R,name,c){
+    const h=resolve(name).find(z=>z.k==='P'); if (!h) return false;
+    const T=runTree(R); if (T.P.some(p=>p.U==null||isNaN(p.U))) return false;
+    const q=st.q, OD=odOf(name), PT=T.P.map(p=>loc(p.W,p.N,p.U)), I=c.idxKeep, P=c.posKeep;
+    let vs=Math.max(20,Math.min(150,OD*0.35));
+    const pad=Math.max(2500,OD*8), b0=[0,1,2].map(j=>Math.min(...PT.map(p=>p[j]))-pad), b1=[0,1,2].map(j=>Math.max(...PT.map(p=>p[j]))+pad);
+    // tam giác của line nằm trong hộp quanh bản vẽ
+    const s0=c.oStart[h.i], n3=c.oCnt[h.i], tl=[];
+    for (let t=s0;t<s0+n3;t+=3){ const v=[I[t]*3,I[t+1]*3,I[t+2]*3].map(a=>[P[a]*q,P[a+1]*q,P[a+2]*q]);
+      const cx=(v[0][0]+v[1][0]+v[2][0])/3, cy=(v[0][1]+v[1][1]+v[2][1])/3, cz=(v[0][2]+v[1][2]+v[2][2])/3;
+      if (cx<b0[0]||cx>b1[0]||cy<b0[1]||cy>b1[1]||cz<b0[2]||cz>b1[2]) continue; tl.push(v); }
+    if (!tl.length) return false;
+    // (28/12/2026) ĐƯỜNG ĐI LẤY THẲNG TỪ MODEL (người dùng: "lấy data theo 3D, tránh tự vẽ gây sai số"; bản cũ rút gọn ~1 OD làm mất
+    //   đoạn lệch 143 mm của CGD-6-PF-D1O-1311-5P1-SD-0002 -> vẽ xéo).
+    //   1. Thân ống thẳng trong lưới = nhóm cạnh tam giác dài song song, cùng khoảng dọc trục, rải quanh 1 trục (mặt trụ):
+    //      hướng = tổng véc-tơ cạnh, tâm = khớp đường tròn -> trục ống chính xác.
+    //   2. Ống cùng trục (nối hàn thẳng, van, mặt bích ở giữa) gộp thành 1 đoạn chạy; 2 đoạn chạy nối nhau ở giao điểm trục
+    //      (tâm co / tê) hoặc chỗ lệch song song; điểm đầu / cuối bản vẽ gắn vào đoạn chạy gần (chân vuông góc).
+    //   3. Đường đi = đường ngắn nhất trên đồ thị đó (Dijkstra) từ điểm đầu tới từng điểm cuối.
+    //   Không tìm được (thiếu ống trong lưới, ống xiên không nhận ra...) -> cách cũ: BFS voxel + đường tim + rút gọn.
+    const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add3=(a,b,s)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s];
+    const pieces=[];
+    { const Lmin=Math.max(50,OD*0.6), eSeen=new Set(), buck=new Map(), rk=v=>v.map(x=>Math.round(x)).join(',');
+      for (const v of tl) for (let e=0;e<3;e++){ const p1=v[e], p2=v[(e+1)%3], L=d3(p1,p2); if (L<Lmin) continue;
+        const k1=rk(p1), k2=rk(p2), k=k1<k2?k1+'|'+k2:k2+'|'+k1; if (eSeen.has(k)) continue; eSeen.add(k);
+        let d=[(p2[0]-p1[0])/L,(p2[1]-p1[1])/L,(p2[2]-p1[2])/L];
+        if (d[0]<-1e-6||(Math.abs(d[0])<=1e-6&&(d[1]<-1e-6||(Math.abs(d[1])<=1e-6&&d[2]<0)))) d=d.map(x=>-x);
+        const m=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2,(p1[2]+p2[2])/2], bk=d.map(x=>Math.round(x*20)).join(',');
+        const B=buck.get(bk)||[]; B.push({d,m,L,p1,p2,used:false}); buck.set(bk,B); }
+      for (const B of buck.values()){ B.sort((a,b)=>b.L-a.L);
+        for (const e of B){ if (e.used) continue;
+          const t1=Math.min(dot3(e.p1,e.d),dot3(e.p2,e.d)), t2=Math.max(dot3(e.p1,e.d),dot3(e.p2,e.d)), G=[];
+          for (const f of B){ if (f.used || Math.abs(dot3(f.d,e.d))<0.9986) continue;
+            const u1=Math.min(dot3(f.p1,e.d),dot3(f.p2,e.d)), u2=Math.max(dot3(f.p1,e.d),dot3(f.p2,e.d));
+            if (Math.abs(u1-t1)>20 || Math.abs(u2-t2)>20) continue;   // cùng khoảng dọc trục (thử nới "chồng nhau": làm lệch trục 1197 -> bỏ)
+            const w=sub3(f.m,e.m), wp=add3(w,e.d,-dot3(w,e.d)); if (Math.hypot(...wp)>1.15*OD) continue;
+            G.push(f); }
+          if (G.length<5) continue;
+          for (const f of G) f.used=true;
+          // hướng trục = tổng véc-tơ các cạnh (cạnh chéo của ô chữ nhật lệch đều quanh vòng -> triệt tiêu); cạnh dài nhất có thể là cạnh chéo
+          let d=[0,0,0]; for (const f of G){ const w=sub3(f.p2,f.p1), sg=dot3(w,e.d)<0?-1:1; d=add3(d,w,sg); }
+          { const dn=Math.hypot(...d); d=d.map(x=>x/dn); }
+          // tâm trục: khớp đường tròn (Kasa) qua các cạnh trên mặt phẳng vuông góc trục -> đúng cả khi vòng cạnh không đủ (lưới bị chia)
+          const tt=Math.abs(d[2])<0.9?[0,0,1]:[1,0,0];
+          let u=[d[1]*tt[2]-d[2]*tt[1], d[2]*tt[0]-d[0]*tt[2], d[0]*tt[1]-d[1]*tt[0]]; const un=Math.hypot(...u); u=u.map(x=>x/un);
+          const vv=[d[1]*u[2]-d[2]*u[1], d[2]*u[0]-d[0]*u[2], d[0]*u[1]-d[1]*u[0]];
+          const P2=G.map(f=>[dot3(f.m,u), dot3(f.m,vv)]), mx=P2.reduce((s,q)=>s+q[0],0)/P2.length, my=P2.reduce((s,q)=>s+q[1],0)/P2.length;
+          let sxx=0,sxy=0,syy=0,s1x=0,s1y=0,sz=0,sxz=0,syz=0; const n=P2.length;   // (không dùng tên sx/sy: trùng hàm vẽ của bản gốc)
+          for (const q of P2){ const x=q[0]-mx, y=q[1]-my, z=x*x+y*y; sxx+=x*x; sxy+=x*y; syy+=y*y; s1x+=x; s1y+=y; sz+=z; sxz+=x*z; syz+=y*z; }
+          const M3=[[sxx,sxy,s1x],[sxy,syy,s1y],[s1x,s1y,n]], rh=[-sxz,-syz,-sz];
+          const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+          const D0=det(M3); let cu=mx, cv=my, r=-1;
+          if (Math.abs(D0)>1e-9){ const col=(k)=>M3.map((row,i)=>row.map((x,j)=>j===k?rh[i]:x));
+            const D=det(col(0))/D0, E=det(col(1))/D0, F=det(col(2))/D0, R2=D*D/4+E*E/4-F;
+            if (R2>0){ cu=mx-D/2; cv=my-E/2; r=Math.sqrt(R2); } }
+          if (r<0.15*OD || r>0.8*OD) continue;   // cần van, mặt bích, giá đỡ, vòng cạnh lệch... không phải thân ống
+          // phải là MẶT TRỤ: các cạnh rải quanh tâm (không nằm trên 1 mặt phẳng như dây cung mặt bích) và cách tâm đều ~ r
+          { const l1=(sxx+syy)/2, l2=Math.sqrt(((sxx-syy)/2)**2+sxy*sxy); if (l1-l2 < 0.08*(l1+l2)) continue;
+            let res=0; for (const q of P2) res+=Math.abs(Math.hypot(q[0]-cu,q[1]-cv)-r); if (res/P2.length > 0.15*r) continue; }
+          const ta=G.reduce((s,f)=>s+dot3(f.m,d),0)/G.length;
+          const c=[u[0]*cu+vv[0]*cv+d[0]*ta, u[1]*cu+vv[1]*cv+d[1]*ta, u[2]*cu+vv[2]*cv+d[2]*ta];
+          const L=G.reduce((s,f)=>s+Math.abs(dot3(sub3(f.p2,f.p1),d)),0)/G.length;   // chiều dài dọc trục (cạnh chéo dài hơn một chút)
+          pieces.push({c, d, L, r, n:G.length, a:add3(c,d,-L/2), b:add3(c,d,L/2)}); } } }
+    const proj=(p,A)=>add3(A.c,A.d,dot3(sub3(p,A.c),A.d)), ptOn=(R,t)=>add3(R.c,R.d,t), tOf=(R,p)=>dot3(sub3(p,R.c),R.d), dbgL=[];
+    // ---- 2. đoạn chạy (ống cùng trục gộp lại) ----
+    const e0=Math.max(4*OD,500), gapMax=Math.max(4*OD,700), runs=[];
+    for (const p of [...pieces].sort((a,b)=>b.L-a.L)){
+      const R=runs.find(R=>{ if (Math.abs(dot3(R.d,p.d))<0.9986 || d3(p.c,proj(p.c,R))>=0.5*OD) return false;
+        const ta=tOf(R,p.a), tb=tOf(R,p.b); return Math.min(ta,tb)<=R.t1+gapMax && Math.max(ta,tb)>=R.t0-gapMax; });
+      if (R){ const ta=tOf(R,p.a), tb=tOf(R,p.b); R.t0=Math.min(R.t0,ta,tb); R.t1=Math.max(R.t1,ta,tb); R.n++; }
+      else runs.push({c:p.c, d:p.d, t0:-p.L/2, t1:p.L/2, n:1}); }
+    for (let ch=true; ch;){ ch=false;   // 2 đoạn chạy cùng trục mà khoảng hở giữa chúng nhỏ -> 1 đoạn
+      outer: for (let i=0;i<runs.length;i++) for (let j=i+1;j<runs.length;j++){ const A=runs[i], B=runs[j];
+        if (Math.abs(dot3(A.d,B.d))<0.9986 || d3(B.c,proj(B.c,A))>=0.5*OD) continue;
+        const u0=tOf(A,ptOn(B,B.t0)), u1=tOf(A,ptOn(B,B.t1)); if (Math.min(u0,u1)>A.t1+gapMax || Math.max(u0,u1)<A.t0-gapMax) continue;
+        A.t0=Math.min(A.t0,u0,u1); A.t1=Math.max(A.t1,u0,u1); A.n+=B.n; runs.splice(j,1); ch=true; break outer; } }
+    // ---- 3. đồ thị: nút trên từng đoạn chạy, nối giữa các đoạn chạy, điểm đầu / cuối ----
+    const nodes=[], adj=[], rn=runs.map(()=>[]);
+    const addN=(ri,t,pos)=>{ const id=nodes.length; nodes.push({ri,t,pos}); adj.push([]); if (ri>=0) rn[ri].push(id); return id; };
+    const EG=[], link=(a,b,w)=>EG.push([a,b,w]);   // cạnh nối: soát với lưới thật rồi mới đưa vào đồ thị (cuối bước 3)
+    const endish=(R,t)=>t<=R.t0+0.6*OD || t>=R.t1-0.6*OD, e1=Math.max(3*OD,400), eBig=Math.max(15*OD,2000);
+    // soát đường trục với lưới thật: mọi điểm trên đường (cách nhau ~OD/2) phải có lưới ống trong ~1,2 OD (chặn nối "ảo")
+    //   (28/12/2026) "nằm ĐÚNG TÂM ống", không chỉ "gần lưới": tại mỗi điểm trên đường, mặt ống / van / mặt bích (bán kính 0,6-2,6 r)
+    //   phải BAO QUANH điểm đó (>= 5/8 hướng trong mặt cắt vuông góc đường). Kiểu cũ "trong 1,2 OD của lưới" với ống 10" cho lọt
+    //   đường lệch 158 mm (CGD-10-FH-A3-4193-5P1-SD-0002: chỗ rẽ Nam đặt sai 475 mm).
+    const rr0=OD/2, hc=Math.max(10,rr0), pstep=Math.max(6,rr0/2), PH=new Map(), hk=(i,j,k)=>i+','+j+','+k;
+    for (const v of tl) for (let e=0;e<3;e++){ const a=v[e], b=v[(e+1)%3], n=Math.max(1,Math.ceil(d3(a,b)/pstep));
+      for (let s=0;s<=n;s++){ const f=s/n, x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f, z=a[2]+(b[2]-a[2])*f;
+        const key=hk(Math.floor(x/hc),Math.floor(y/hc),Math.floor(z/hc)); let L=PH.get(key); if (!L){ L=[]; PH.set(key,L); } L.push(x,y,z); } }
+    const centered=(p,d)=>{
+      const tt=Math.abs(d[2])<0.9?[0,0,1]:[1,0,0];
+      let u=[d[1]*tt[2]-d[2]*tt[1], d[2]*tt[0]-d[0]*tt[2], d[0]*tt[1]-d[1]*tt[0]]; const un=Math.hypot(...u); u=u.map(x=>x/un);
+      const w2=[d[1]*u[2]-d[2]*u[1], d[2]*u[0]-d[0]*u[2], d[0]*u[1]-d[1]*u[0]];
+      const R=Math.ceil(2.7*rr0/hc), i0=Math.floor(p[0]/hc), j0=Math.floor(p[1]/hc), k0=Math.floor(p[2]/hc); let mask=0;
+      for (let i=-R;i<=R;i++) for (let j=-R;j<=R;j++) for (let k=-R;k<=R;k++){ const L=PH.get(hk(i0+i,j0+j,k0+k)); if (!L) continue;
+        for (let m=0;m<L.length;m+=3){ const wx=L[m]-p[0], wy=L[m+1]-p[1], wz=L[m+2]-p[2], a=wx*d[0]+wy*d[1]+wz*d[2];
+          if (a>0.6*rr0 || a<-0.6*rr0) continue;
+          const rx=wx-a*d[0], ry=wy-a*d[1], rz=wz-a*d[2], rho=Math.hypot(rx,ry,rz); if (rho<0.6*rr0 || rho>2.6*rr0) continue;
+          const th=Math.atan2(rx*w2[0]+ry*w2[1]+rz*w2[2], rx*u[0]+ry*u[1]+rz*u[2]); mask|=1<<Math.min(7,Math.floor((th+Math.PI)/(Math.PI/4)));
+          if (mask===255) return true; } }
+      let c=0; for (let b=0;b<8;b++) if (mask>>b&1) c++; return c>=5; };
+    let offAt=null;
+    const routeOnMesh=V=>{ let off=0; for (let k=1;k<V.length;k++){ const L=d3(V[k-1],V[k]); if (L<1) continue;
+        const d=sub3(V[k],V[k-1]).map(x=>x/L), n=Math.max(1,Math.ceil(L/pstep));
+        for (let s=0;s<=n;s++){ const q=lerp3(V[k-1],V[k],s/n); if (centered(q,d)){ off=0; continue; } off+=L/n; if (off>Math.max(1.6*OD,150)){ offAt=q; return false; } } } return true; };
+    const wnuS=v=>{ const X=v[0]+st.org[0], Y=v[1]+st.org[1]; return `W${Math.round(W0-X)} N${Math.round(Y+N0)} EL${Math.round(v[2]+st.org[2])}`; };
+    // đầu ống gần nhau mà không nối được bằng giao điểm trục (ống ngắn / ống xiên lưới không nhận ra ở giữa): nối thẳng 2 đầu, phạt nhẹ
+    const endLink=(i,j)=>{ const A=runs[i], B=runs[j]; let best=null;
+      for (const ta of [A.t0,A.t1]) for (const tb of [B.t0,B.t1]){ const pa=ptOn(A,ta), pb=ptOn(B,tb), d=d3(pa,pb); if (d<e1 && (!best||d<best.d)) best={ta,tb,pa,pb,d}; }
+      if (best) link(addN(i,best.ta,best.pa), addN(j,best.tb,best.pb), best.d*1.2+20); };
+    const pairLink=(i,j)=>{ const A=runs[i], B=runs[j], bb=dot3(A.d,B.d), den=1-bb*bb;
+      if (den<0.0025){   // song song lệch nhau (2 co sát nhau / tê + co): nối vuông góc nếu 2 đầu gần nhau dọc trục
+        const off=d3(B.c,proj(B.c,A)); if (off<0.5*OD || off>3*OD) return false;
+        const u0=tOf(A,ptOn(B,B.t0)), u1=tOf(A,ptOn(B,B.t1)), lo=Math.min(u0,u1), hi=Math.max(u0,u1); let t;
+        if (hi<A.t0){ if (A.t0-hi>e0) return false; t=(A.t0+hi)/2; } else if (lo>A.t1){ if (lo-A.t1>e0) return false; t=(A.t1+lo)/2; } else return false;
+        const pA=ptOn(A,t), pB=proj(pA,B); link(addN(i,t,pA), addN(j,tOf(B,pB),pB), d3(pA,pB)); return true; }
+      const w0=sub3(A.c,B.c), dd=dot3(A.d,w0), ee=dot3(B.d,w0), s=(bb*ee-dd)/den, t=(ee-bb*dd)/den, pA=ptOn(A,s), pB=ptOn(B,t);
+      const gx=d3(pA,pB); if (gx>0.3*OD) return false;                              // 2 trục không cắt nhau
+      const ex=gx<=0.1*OD+5 ? eBig : e0;   // 2 trục cắt nhau ĐÚNG 1 điểm: ống nối tiếp qua van / mặt bích lưới không nhận ra -> cho xa hơn
+      if (s<A.t0-ex || s>A.t1+ex || t<B.t0-ex || t>B.t1+ex) return false;            // giao điểm xa ống
+      if (!endish(A,s) && !endish(B,t)) return false;                                // 2 ống đi xuyên qua nhau, không nối
+      const X=[(pA[0]+pB[0])/2,(pA[1]+pB[1])/2,(pA[2]+pB[2])/2]; link(addN(i,s,X), addN(j,t,X), 0); return true; };
+    for (let i=0;i<runs.length;i++) for (let j=i+1;j<runs.length;j++) if (!pairLink(i,j)) endLink(i,j);
+    const term=PT.map(P=>{ const id=addN(-1,0,P);
+      runs.forEach((R,ri)=>{ const t=tOf(R,P), F=ptOn(R,t), dd=d3(P,F), ex=dd<=0.15*OD+10 ? eBig : e0;   // điểm nằm đúng trên trục: cho xa hơn
+        if (t>=R.t0-ex && t<=R.t1+ex && dd<=1.5*OD){ link(id, addN(ri,t,F), dd); return; }
+        // không có chân vuông góc gần: nối thẳng tới đầu ống gần (phạt nhẹ)
+        let best=null; for (const te of [R.t0,R.t1]){ const pe=ptOn(R,te), d=d3(P,pe); if (d<e1 && (!best||d<best.d)) best={te,pe,d}; }
+        if (best) link(id, addN(ri,best.te,best.pe), best.d*1.2+20); }); return id; });
+    rn.forEach(L=>{ L.sort((a,b)=>nodes[a].t-nodes[b].t); for (let k=1;k<L.length;k++) link(L[k-1],L[k],Math.abs(nodes[L[k]].t-nodes[L[k-1]].t)); });
+    // (28/12/2026) bỏ cạnh đi qua chỗ KHÔNG có lưới ống (vd. trục ống nhánh kéo dài trùng giao điểm với ống khác -> nối "ảo" xuyên
+    //   khoảng trống, CGD-2-PG-F1O-1272-SD-0001). Đoạn nằm trong phần ống đã nhận ra của 1 đoạn chạy thì khỏi soát.
+    // (28/12/2026) SOÁT VỚI ISO: đoạn ống NGANG phải nằm ở cao độ có nhãn "EL" trên ISO (iso.json r[8]). Khi tìm đường, đoạn chạy
+    //   ngang ở cao độ không có trên ISO bị phạt nặng (thường là ống của bản vẽ khác cùng line nằm trong hộp).
+    //   Dung sai max(30 mm, 0,15 OD): côn lệch tâm / ống dốc nhẹ / tâm ống model lệch nhãn ISO vài chục mm; ống SAI thường lệch hàng trăm mm.
+    const elT=Math.max(30,0.15*OD), IE=(st.isoEl.get(skey(name))||[]).map(e=>e-st.org[2]);
+    const elOK=(z1,z2)=>{ if (!IE.length) return true; const lo=Math.min(z1,z2===undefined?z1:z2)-elT, hi=Math.max(z1,z2===undefined?z1:z2)+elT; return IE.some(e=>e>=lo && e<=hi); };
+    const runBad=runs.map(R=>Math.abs(R.d[2])<0.035 && !elOK(R.c[2]+R.d[2]*R.t0, R.c[2]+R.d[2]*R.t1));
+    let nDrop=0;
+    for (const [a,b,w] of EG){ const A=nodes[a], B=nodes[b];
+      let ok=true;
+      if (d3(A.pos,B.pos)>5){
+        const inRun=A.ri>=0 && A.ri===B.ri && (()=>{ const R=runs[A.ri], m=0.5*OD; return Math.min(A.t,B.t)>=R.t0-m && Math.max(A.t,B.t)<=R.t1+m; })();
+        if (!inRun) ok=routeOnMesh([A.pos,B.pos]); }
+      const pen=(A.ri>=0 && A.ri===B.ri && runBad[A.ri]) ? w*9+1500 : 0;
+      if (ok){ adj[a].push([b,w+pen]); adj[b].push([a,w+pen]); } else nDrop++; }
+    if (nDrop) dbgL.push('bỏ '+nDrop+' cạnh nối đi ngoài lưới ống');
+    const dist=new Float64Array(nodes.length).fill(Infinity), prv=new Int32Array(nodes.length).fill(-1), done=new Uint8Array(nodes.length);
+    dist[term[0]]=0;
+    for (;;){ let u=-1, bd=Infinity; for (let k=0;k<nodes.length;k++) if (!done[k] && dist[k]<bd){ bd=dist[k]; u=k; } if (u<0) break; done[u]=1;
+      if (u!==term[0] && nodes[u].ri<0) continue;   // không đi xuyên qua điểm cuối khác
+      for (const [v,w] of adj[u]) if (dist[u]+w<dist[v]){ dist[v]=dist[u]+w; prv[v]=u; } }
+    // nắn đoạn xiên (nối tắt qua chỗ lưới thiếu ống) thành các đoạn theo trục, chỉ khi đường mới nằm trên lưới thật; giữ đoạn 45° đúng
+    const sig=Math.max(25,0.25*OD);
+    const is45=c=>{ const s=c.map(Math.abs).sort((x,y)=>y-x); return s[1]>sig && Math.abs(s[0]-s[1])<=0.04*s[0] && s[2]<=sig; };
+    //   (đoạn đúng 45°: nối tắt 2 đầu ống qua 1 co 90° LR LUÔN ra đúng 45° -> nắn; chỉ giữ 45° khi ISO CÓ co 45° (r[9]))
+    const a45=st.isoA45.has(skey(name));
+    function ortho(V){ const out=[V[0]];
+      for (let k=1;k<V.length;k++){ const p=out[out.length-1], q=V[k], c=[q[0]-p[0],q[1]-p[1],q[2]-p[2]], ax=[0,1,2].filter(j=>Math.abs(c[j])>sig);
+        if (ax.length<2 || (a45 && is45(c))){ out.push(q); continue; }
+        const perms=ax.length===2?[[ax[0],ax[1]],[ax[1],ax[0]]]:[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+        let okP=null;
+        for (const pm of perms){ const P=[p]; let cur=p;
+          for (const j of pm.slice(0,-1)){ cur=cur.slice(); cur[j]=q[j]; P.push(cur); } P.push(q);
+          if (routeOnMesh(P)){ okP=P; break; } }
+        if (okP) for (let m=1;m<okP.length;m++) out.push(okP[m]); else out.push(q); }
+      return simp3(out,Math.max(10,0.08*OD)); }
+    // cao độ theo ISO: đoạn ngang (liền nhau) ở cao độ KHÔNG có trên ISO nhưng gần 1 nhãn EL (<= max(2,5 OD, 150) mm) -> dời về đúng EL đó
+    //   (vd. ống ngang 2" trên cùng của 1272 lưới không nhận ra -> đường nối thấp hơn 76 mm). Không dời điểm đầu / cuối; phải còn nằm trên lưới.
+    function snapEL(V){ if (!IE.length || V.length<3) return V;
+      const W=V.map(p=>p.slice()), lim=Math.max(2.5*OD,150), hz=j=>d3(W[j-1],W[j])>1 && Math.abs(W[j][2]-W[j-1][2])<=sig;
+      for (let k=1;k<W.length;){
+        if (!hz(k)){ k++; continue; }
+        let e=k; while (e+1<W.length && hz(e+1)) e++;
+        const zs=W.slice(k-1,e+1).map(p=>p[2]); let Lt=0; for (let j=k;j<=e;j++) Lt+=d3(W[j-1],W[j]);
+        if (Lt>=Math.max(150,OD) && k-1>0 && e<W.length-1 && !elOK(Math.min(...zs),Math.max(...zs))){
+          const z=zs.reduce((s,v)=>s+v,0)/zs.length; let best=null;
+          for (const v of IE){ const d=Math.abs(v-z); if (d<=lim && (!best||d<best.d)) best={v,d}; }
+          if (best){ const Wn=W.map(p=>p.slice()); for (let j=k-1;j<=e;j++) Wn[j][2]=best.v;
+            if (routeOnMesh(Wn)) for (let j=k-1;j<=e;j++) W[j][2]=best.v; } }
+        k=e+1; }
+      return despike(simp3(W,Math.max(10,0.08*OD))); }
+    // bỏ "gai": đi rồi quay ngược đúng đường cũ (vd. xuống 128 mm rồi lên lại cùng chỗ) -> bỏ điểm giữa
+    function despike(V){ const W=V.slice();
+      for (let k=1;k<W.length-1;){ const a=sub3(W[k],W[k-1]), b=sub3(W[k+1],W[k]), la=Math.hypot(...a), lb=Math.hypot(...b);
+        if (la>1 && lb>1 && dot3(a,b)<-0.95*la*lb){ W.splice(k,1); if (k>1) k--; } else k++; }
+      return simp3(W,Math.max(10,0.08*OD)); }
+    // soát 1 đường: quay ngược trong 3D, đoạn xiên lạ (không theo trục, không phải 45°), đoạn ngang ở cao độ không có trên ISO
+    function verify(V,zig){ const pr=[]; let prev=null, nShort=0;
+      for (let k=1;k<V.length;k++){ const p=V[k-1], q=V[k], c=[q[0]-p[0],q[1]-p[1],q[2]-p[2]], L=Math.hypot(...c); if (L<1) continue;
+        // cách cũ (đường tim voxel) dễ ra răng cưa: >= 4 đoạn ngắn liền nhau ở giữa đường = đường gãy khúc, không tin được
+        if (zig && k>1 && k<V.length-1){ nShort = L<2.5*OD ? nShort+1 : 0; if (nShort===4) pr.push('đường gãy khúc (lưới model không rõ)'); }
+        const d=c.map(x=>x/L); if (prev && dot3(prev,d)<-0.95) pr.push('đường quay ngược tại '+wnuS(p)); prev=d;
+        if (L<Math.max(150,OD)) continue;
+        if ([0,1,2].filter(j=>Math.abs(c[j])>sig).length>=2 && !(a45 && is45(c))) pr.push('đoạn xiên '+wnuS(p)+' → '+wnuS(q));
+        else if (Math.abs(c[2])<=sig && !elOK(p[2],q[2])) pr.push('đoạn ngang ở EL '+Math.round((p[2]+q[2])/2+st.org[2])+' không có trên ISO'); }
+      return pr; }
+    const pick=new Map();   // điểm cuối -> {V, pr (vấn đề còn lại), src: 'g' trục model | 'v' cách cũ | 't' đoạn thẳng}
+    for (const i of T.leaf){ const ti=term[i]; if (!isFinite(dist[ti])){ dbgL.push('điểm cuối '+i+': không nối được trên đồ thị trục ống'); continue; }
+      const ch=[]; for (let k=ti;k>=0;k=prv[k]) ch.push(nodes[k].pos); ch.reverse();
+      // dài bất thường: tính theo chiều dài HÌNH HỌC (dist có cộng phạt cao độ lạ)
+      const straight=d3(PT[0],PT[i]); let gl=0; for (let k=1;k<ch.length;k++) gl+=d3(ch[k-1],ch[k]);
+      if (gl>2.5*straight+2000){ dbgL.push('điểm cuối '+i+': đường trục dài bất thường'); continue; }
+      const V=[]; for (const p of ch) if (!V.length || d3(p,V[V.length-1])>5) V.push(p);
+      V[0]=PT[0]; V[V.length-1]=PT[i];
+      const Vs=simp3(V,Math.max(10,0.08*OD));
+      if (!routeOnMesh(Vs)){ dbgL.push('điểm cuối '+i+': đường trục đi ra ngoài lưới ống tại '+wnuS(offAt)); continue; }
+      const Vo=snapEL(ortho(Vs)); pick.set(i,{V:Vo, pr:verify(Vo), src:'g'}); }
+    // ---- cách cũ (BFS voxel + đường tim + rút gọn) cho điểm cuối chưa có đường trục HOẶC đường trục chưa khớp ISO ----
+    const need=T.leaf.filter(i=>!pick.has(i) || pick.get(i).pr.length);
+    if (need.length){
+      let est=0; for (const v of tl) for (let e=0;e<3;e++){ const a=v[e], b=v[(e+1)%3]; est+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); }
+      if (est/vs>3e6) vs=est/3e6;
+      const nx=Math.ceil((b1[0]-b0[0])/vs)+1, ny=Math.ceil((b1[1]-b0[1])/vs)+1, nz=Math.ceil((b1[2]-b0[2])/vs)+1;
+      const vk=(x,y,z)=>{ const i=Math.floor((x-b0[0])/vs), j=Math.floor((y-b0[1])/vs), k=Math.floor((z-b0[2])/vs);
+        return (i<0||j<0||k<0||i>=nx||j>=ny||k>=nz) ? -1 : (i*ny+j)*nz+k; };
+      const occ=new Set();
+      for (const v of tl) for (let e=0;e<3;e++){ const a=v[e], b=v[(e+1)%3], L=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]), n=Math.ceil(L/vs);
+        for (let s=0;s<=n;s++){ const f=n?s/n:0, k=vk(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f); if (k>=0) occ.add(k); } }
+      const dec=k=>{ const z=k%nz, r=(k-z)/nz, y=r%ny; return [(r-y)/ny,y,z]; };
+      const ctr=k=>{ const d=dec(k); return [b0[0]+(d[0]+.5)*vs,b0[1]+(d[1]+.5)*vs,b0[2]+(d[2]+.5)*vs]; };
+      // voxel có ống gần một điểm (điểm tọa độ nằm trên tâm ống -> mặt ống cách ~OD/2)
+      const nearVox=p=>{ const rv=Math.ceil((OD*0.9+vs)/vs), i0=Math.floor((p[0]-b0[0])/vs), j0=Math.floor((p[1]-b0[1])/vs), k0=Math.floor((p[2]-b0[2])/vs);
+        let best=-1, bd=Infinity;
+        for (let i=i0-rv;i<=i0+rv;i++) for (let j=j0-rv;j<=j0+rv;j++) for (let k=k0-rv;k<=k0+rv;k++){
+          if (i<0||j<0||k<0||i>=nx||j>=ny||k>=nz) continue; const kk=(i*ny+j)*nz+k; if (!occ.has(kk)) continue;
+          const cc=ctr(kk), d=Math.hypot(cc[0]-p[0],cc[1]-p[1],cc[2]-p[2]); if (d<bd){ bd=d; best=kk; } }
+        return best; };
+      const nb=k=>{ const d=dec(k), out=[];
+        for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) for (let e=-1;e<=1;e++){ if(!a&&!b&&!e) continue;
+          const i=d[0]+a, j=d[1]+b, z=d[2]+e; if (i<0||j<0||z<0||i>=nx||j>=ny||z>=nz) continue; const kk=(i*ny+j)*nz+z; if (occ.has(kk)) out.push(kk); }
+        return out; };
+      const sv=nearVox(PT[0]);
+      if (sv>=0){
+        const par=new Map([[sv,-1]]), qu=[sv];
+        for (let qi=0;qi<qu.length;qi++){ const k=qu[qi]; for (const n of nb(k)) if (!par.has(n)){ par.set(n,k); qu.push(n); } }
+        const rr=Math.max(1,Math.ceil(OD*0.75/vs));
+        const centre=k=>{ const d=dec(k); let ax=0, ay=0, az=0, n=0;
+          for (let a=-rr;a<=rr;a++) for (let b=-rr;b<=rr;b++) for (let e=-rr;e<=rr;e++){ if (a*a+b*b+e*e>rr*rr) continue;
+            const i=d[0]+a, j=d[1]+b, z=d[2]+e; if (i<0||j<0||z<0||i>=nx||j>=ny||z>=nz) continue; const kk=(i*ny+j)*nz+z;
+            if (occ.has(kk)){ const c=ctr(kk); ax+=c[0]; ay+=c[1]; az+=c[2]; n++; } }
+          return n ? [ax/n,ay/n,az/n] : ctr(k); };
+        const tol=Math.max(50,OD*1.0);   // van / mặt bích to hơn ống làm lệch tâm -> ngưỡng ~1 OD
+        const dp=(pts,a,b,out)=>{ let im=-1, dm=tol; const A=pts[a], B=pts[b];
+          for (let i=a+1;i<b;i++){ const d=dSeg3(pts[i],A,B); if (d>dm){ dm=d; im=i; } }
+          if (im>=0){ dp(pts,a,im,out); out.push(pts[im]); dp(pts,im,b,out); } };
+        for (const i of need){ const ev=nearVox(PT[i]); if (ev<0 || !par.has(ev)) continue;
+          const pa=[]; for (let k=ev;k!==-1;k=par.get(k)) pa.push(k); pa.reverse();
+          const pts=[PT[0], ...pa.map(centre), PT[i]], out=[pts[0]]; dp(pts,0,pts.length-1,out); out.push(pts[pts.length-1]);
+          // cách cũ chỉ thay đường trục khi nó KHỚP ISO hoàn toàn; cả 2 cùng chưa khớp -> giữ đường trục (gọn, đúng hình hơn)
+          const Vo=snapEL(ortho(out)), pr=verify(Vo,true), cur=pick.get(i);
+          if (!routeOnMesh(Vo)) pr.push('đường không đi đúng tâm ống trong model');   // cách cũ: soát cả đường
+          if (!cur || !pr.length) pick.set(i,{V:Vo, pr, src:'v'}); }
+      }
+    }
+    // điểm cuối vẫn chưa có đường (cả 2 cách đều không được): đoạn thẳng theo cây nối điểm (như khi chưa có model)
+    for (const i of T.leaf){ if (pick.has(i)) continue;
+      const pv=new Map([[0,-1]]), qq=[0]; for (let k=0;k<qq.length;k++) for (const j of T.nb[qq[k]]) if (!pv.has(j)){ pv.set(j,qq[k]); qq.push(j); }
+      if (!pv.has(i)) continue; const ch=[]; for (let k=i;k!==-1;k=pv.get(k)) ch.push(PT[k]);
+      pick.set(i,{V:ch.reverse(), pr:['không dựng được đường đi từ model (vẽ đoạn thẳng nối điểm)'], src:'t'}); }
+    if (!pick.size) return false;
+    // tổng chiều dài đường đi (các nhánh, đoạn chung tính 1 lần) KHÔNG thể ngắn hơn tổng ống cắt (LENGTH - EXTRA) của bản vẽ:
+    //   ngắn hơn = đường đi tắt qua ống của phần khác (CGD-14-PG-D1O-1100-5P1-SD-0003: 7,2 m so với 16,9 m ống cắt)
+    const lenWarn=(()=>{ const cutL=(st.isoCut.get(skey(name))||[]).reduce((s,c)=>s+Math.max(0,(c.len||0)-(c.ex||0)),0); if (!cutL) return '';
+      const seen=new Set(); let tot=0; const kq=v=>v.map(x=>Math.round(x/10)).join(',');
+      for (const P of pick.values()) for (let k=1;k<P.V.length;k++){ const a=kq(P.V[k-1]), b=kq(P.V[k]), key=a<b?a+'|'+b:b+'|'+a; if (seen.has(key)) continue; seen.add(key); tot+=d3(P.V[k-1],P.V[k]); }
+      return tot < cutL - Math.max(100,0.03*cutL) ? `đường đi ${fmt(tot)} mm ngắn hơn tổng ống cắt ${fmt(cutL)} mm` : ''; })();
+    const o=st.org, lines=[], l3=[], trace=[], unsure=lenWarn?[lenWarn]:[]; let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+    for (const i of T.leaf){ const P=pick.get(i); if (!P) continue; const out=P.V;
+      if (P.pr.length) unsure.push((T.leaf.length>1?T.ten(i)+': ':'')+[...new Set(P.pr)].slice(0,3).join(' · '));
+      const ln=out.map(q=>[q[0]+o[0], q[1]+o[1]]); lines.push(ln);
+      l3.push(out.map(q=>[q[0]+o[0], q[1]+o[1], q[2]+o[2]]));   // (28/12/2026) cả cao độ: X, Y mặt bằng + U (để đặt spool theo chiều dài thật)
+      for (let k=0;k<ln.length;k++){ const [X,Y]=ln[k]; x1=Math.min(x1,X); x2=Math.max(x2,X); y1=Math.min(y1,Y); y2=Math.max(y2,Y);
+        if (k){ const [X0,Y0]=ln[k-1], L=Math.hypot(X-X0,Y-Y0), n=Math.max(1,Math.ceil(L/Math.max(OD,80)));   // vết để khung chữ né đường
+          for (let s=0;s<n;s++) trace.push([X0+(X-X0)*s/n, Y0+(Y-Y0)*s/n]); } else trace.push([X,Y]); } }
+    // exact = mọi nhánh lấy từ trục model; unsure = còn chỗ chưa khớp ISO -> vẽ nét đứt + ghi chú "chỉ tham khảo"
+    return {lines, l3, box:[x1,y1,x2,y2], od:OD, trace, exact:[...pick.values()].every(P=>P.src==='g'), unsure:unsure.length?unsure:null,
+      src:[...pick.values()].map(P=>P.src).join(''), dbg:{n:pieces.length, runs:runs.length, L:dbgL}};
+  }
+  // tính đường đi của nhiều bản vẽ (tìm theo Line) dần dần, không làm đứng trang: mỗi lượt ~60 ms rồi vẽ lại
+  const geoQ=[]; let geoT=0;
+  function geoLazy(R,name){
+    const k=skey(name); if (geoMem.has(k)) return geoMem.get(k);
+    const c=st.ch.P; if (!c || c.status!=='ok' || !c.posKeep || !c.idxKeep || !c.map){ needP2(); return null; }
+    if (!geoQ.some(x=>x.k===k)) geoQ.push({k,R,name});
+    if (!geoT) geoT=setTimeout(geoRun,0);
+    return null;
+  }
+  function geoRun(){
+    geoT=0; const t0=performance.now();
+    while (geoQ.length && performance.now()-t0<60){ const x=geoQ.shift(); runGeo(x.R,x.name); }
+    if (geoQ.length) geoT=setTimeout(geoRun,0);
+    try{ if (S.mode!=='3d') draw(); }catch(e){}
+  }
+
+  /* ---------- (28/12/2026) SPOOL TRÊN 2D: ước tính điểm đầu / điểm cuối từ bảng CUT PIPE LENGTH ----------
+     Người dùng: tìm spool -> điểm đầu, điểm cuối của spool "theo thông tin trên bản vẽ, tự tính", tên kèm số đoạn (…-07<10>).
+     ISO không ghi tọa độ từng spool -> ƯỚC TÍNH: đường đi của ống (runGeo, có cao độ) chia thành các đoạn thẳng; mỗi chỗ rẽ trừ
+     phần co 90° (bán kính dài ~1,5 D); các đoạn ống cắt (LENGTH - EXTRA, theo thứ tự số đoạn <n>) xếp lần lượt vào các đoạn
+     thẳng sao cho phần dư (mặt bích, van, phụ kiện) chia đều nhất (quy hoạch động, thử cả 2 chiều đánh số).
+     Spool = từ đầu đoạn ống đầu tiên tới cuối đoạn ống cuối cùng của nó (spool đầu / cuối bản vẽ: tới đúng điểm đầu / cuối bản vẽ). */
+  const fitMem=new Map();
+  const d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+  function dSeg3(p,a,b){ const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], L2=ab[0]*ab[0]+ab[1]*ab[1]+ab[2]*ab[2]||1;
+    const t=Math.max(0,Math.min(1,((p[0]-a[0])*ab[0]+(p[1]-a[1])*ab[1]+(p[2]-a[2])*ab[2])/L2)); return d3(p,lerp3(a,b,t)); }
+  // rút gọn đường gấp khúc 3D (Douglas-Peucker): bỏ chỗ lệch nhỏ ở van / mặt bích để còn đúng các đoạn thẳng thật
+  function simp3(P,tol){ if (P.length<3) return P.slice(); const keep=P.map((_,i)=>i===0||i===P.length-1);
+    const rec=(a,b)=>{ let im=-1, dm=tol; for (let i=a+1;i<b;i++){ const d=dSeg3(P[i],P[a],P[b]); if (d>dm){ dm=d; im=i; } }
+      if (im>=0){ keep[im]=true; rec(a,im); rec(im,b); } };
+    rec(0,P.length-1); return P.filter((_,i)=>keep[i]); }
+  function fitSpools(G,name,cut){
+    if (!cut || !cut.length || !G || !G.l3 || !G.l3.length) return null;
+    const OD=G.od, m=/^[A-Z]{3}-([\d.]+)/.exec(skey(name)), nps=m?+m[1]:2, A=Math.max(30,1.5*nps*25.4);
+    // chuỗi đường: đường tới điểm cuối 1 đủ; các đường sau chỉ lấy phần rẽ nhánh (xa các đường trước > 2 OD)
+    const polys=[];
+    const nearPrev=p=>polys.some(pl=>pl.pts.some((q,i)=>i>0&&dSeg3(p,pl.pts[i-1],q)<2*OD));
+    for (const pl0 of G.l3){ const pl=simp3(pl0,G.exact?5:Math.max(150,OD*2));   // đường trục từ model: giữ nguyên
+      if (!polys.length){ polys.push({pts:pl, tee:false}); continue; }
+      let cut0=null;
+      for (let i=1;i<pl.length;i++){ const a=pl[i-1], b=pl[i], n=Math.max(1,Math.ceil(d3(a,b)/(OD/2)));
+        for (let s=0;s<=n;s++){ const q=lerp3(a,b,s/n); if (nearPrev(q)) cut0={i,q}; } }
+      const tail=cut0?[cut0.q,...pl.slice(cut0.i)]:pl;
+      let L=0; for (let i=1;i<tail.length;i++) L+=d3(tail[i-1],tail[i]);
+      if (L>2*OD) polys.push({pts:tail, tee:!!cut0});
+    }
+    // các đoạn thẳng + phần co ở chỗ rẽ (góc > 20°) / chỗ rẽ nhánh
+    const runs=[];
+    polys.forEach((pl,pi)=>{ const P=pl.pts;
+      const bend=i=>{ if (i<=0||i>=P.length-1) return false; const u=[P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]], v=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1],P[i+1][2]-P[i][2]];
+        const c=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/((Math.hypot(...u)*Math.hypot(...v))||1); return c<Math.cos(30*Math.PI/180); };
+      for (let i=1;i<P.length;i++){ const L=d3(P[i-1],P[i]), tb=(bend(i-1)||(i===1&&pl.tee))?A:0, te=bend(i)?A:0;
+        runs.push({pi, a:P[i-1], b:P[i], L, tb, te, av:Math.max(0,L-tb-te)}); } });
+    if (!runs.length) return null;
+    const pcs=[...cut].sort((a,b)=>a.n-b.n).map(c=>({...c, l:Math.max(0,(c.len||0)-(c.ex||0))}));
+    const tol=Math.max(OD,60);
+    const runCost=(r,sum)=>{ const sl=r.av-sum; return sl>=-tol ? sl*sl : 1e3*(sl+tol)*(sl+tol)+tol*tol; };
+    // quy hoạch động: n đoạn ống theo thứ tự -> m đoạn thẳng theo thứ tự, mỗi đoạn thẳng nhận 1 dãy liên tiếp
+    const solve=order=>{ const n=order.length, M=runs.length, pre=[0]; for (const c of order) pre.push(pre[pre.length-1]+c.l);
+      const f=Array.from({length:M+1},()=>new Float64Array(n+1).fill(Infinity)), bk=Array.from({length:M+1},()=>new Int32Array(n+1));
+      f[0][0]=0;
+      for (let i=1;i<=M;i++) for (let j=0;j<=n;j++) for (let k=0;k<=j;k++){ if (f[i-1][k]===Infinity) continue;
+        const v=f[i-1][k]+runCost(runs[i-1],pre[j]-pre[k]); if (v<f[i][j]){ f[i][j]=v; bk[i][j]=k; } }
+      const asg=[]; let j=n; for (let i=M;i>=1;i--){ const k=bk[i][j]; asg[i-1]=[k,j]; j=k; }
+      return {cost:f[M][n], asg, order}; };
+    const s1=solve(pcs), s2=solve([...pcs].reverse()), S0=s1.cost<=s2.cost?s1:s2;
+    // vị trí từng đoạn ống trên đoạn thẳng: phần dư chia đều 2 đầu và giữa các đoạn ống
+    const pos=new Map(); let over=0, sumL=0;
+    S0.asg.forEach(([k,j],ri)=>{ if (j<=k) return; const r=runs[ri], list=S0.order.slice(k,j), sum=list.reduce((s,c)=>s+c.l,0);
+      const sl=r.av-sum, gap=sl>0?sl/(list.length+1):0, sc=sl<0&&sum>0?r.av/sum:1; if (sl<-tol) over+=-sl-tol;
+      let s=r.tb+gap;
+      for (const c of list){ const s0=s, s1=s+c.l*sc; pos.set(c.n,{ri, t0:r.L?s0/r.L:0, t1:r.L?Math.min(1,s1/r.L):0}); s=s1+gap; } });
+    for (const c of pcs) sumL+=c.l;
+    if (over>0.3*sumL){ console.warn('Không xếp được đoạn ống cắt', name, 'dư', Math.round(over), 'tổng', Math.round(sumL), 'đoạn thẳng', runs.map(r=>Math.round(r.av)).join(',')); return {ok:false}; }
+    // từng spool: dãy đoạn ống theo thứ tự trên đường đi
+    const seq=S0.order.map(c=>c.n), byK=new Map();
+    for (const c of S0.order){ const k=spKey(c.sp); const o=byK.get(k)||{sp:c.sp, ns:[]}; o.ns.push(c.n); byK.set(k,o); }
+    const at=(ri,t)=>lerp3(runs[ri].a,runs[ri].b,t), toWNU=v=>({W:W0-v[0], N:v[1]+N0, U:v[2]});
+    for (const o of byK.values()){
+      const ps=o.ns.map(n=>pos.get(n)).filter(Boolean); if (!ps.length){ o.ok=false; continue; }
+      const f=ps[0], l=ps[ps.length-1], first=seq[0]===o.ns[0], last=seq[seq.length-1]===o.ns[o.ns.length-1];
+      let le=l.ri; while (le+1<runs.length && runs[le+1].pi===runs[l.ri].pi) le++;   // đoạn thẳng cuối của cùng đường
+      const A0=first?{ri:0,t:0}:{ri:f.ri,t:f.t0}, B0=last?{ri:le,t:1}:{ri:l.ri,t:l.t1};
+      // nét tô trên mặt bằng: từ A0 tới B0 dọc các đoạn thẳng
+      const segs=[]; let cur=[];
+      for (let ri=A0.ri; ri<=B0.ri; ri++){ const r=runs[ri], ta=ri===A0.ri?A0.t:0, tb=ri===B0.ri?B0.t:1;
+        if (cur.length && ri>A0.ri && runs[ri-1].pi!==r.pi){ segs.push(cur); cur=[]; }
+        const pa=at(ri,ta), pb=at(ri,tb); if (!cur.length) cur.push([pa[0],pa[1]]); cur.push([pb[0],pb[1]]); }
+      if (cur.length>1) segs.push(cur);
+      let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+      for (const s of segs) for (const q of s){ x1=Math.min(x1,q[0]); x2=Math.max(x2,q[0]); y1=Math.min(y1,q[1]); y2=Math.max(y2,q[1]); }
+      o.a=toWNU(at(A0.ri,A0.t)); o.b=toWNU(at(B0.ri,B0.t)); o.segs=segs; o.box=[x1,y1,x2,y2]; o.ok=segs.length>0;
+    }
+    return {ok:true, byK};
+  }
+  // spool trên bản vẽ đang xem: {a, b (W,N,U ước tính), segs (nét mặt bằng), ns (số đoạn)} · null = chưa có đường đi (đang nạp) · false = không tính được
+  function spSpan(R,name,sp){
+    const k=skey(name);
+    if (!fitMem.has(k)){ const G=runGeo(R,name); if (G===null) return null;
+      // đường đi chưa khớp ISO -> KHÔNG ước tính vị trí spool (tránh chỉ sai chỗ)
+      let v=null; try{ v=(G && !G.unsure)?fitSpools(G,name,st.isoCut.get(k)):null; }catch(e){ console.warn('Không ước tính được vị trí spool', name, e); v=null; }
+      fitMem.set(k,v); }
+    const v=fitMem.get(k); if (!v || !v.ok) return false;
+    const o=v.byK.get(spKey(sp)); return (o && o.ok) ? o : false;
+  }
+
+  /* ---------- (28/12/2026) LINE TRÊN 2D: điểm đầu / điểm cuối của cả line + của từng Drawing No, đường đi gộp ----------
+     Drawing No của line = Drawing No (ISO, có tọa độ) mà bỏ "-SD-NNNN" thì đúng bằng tên line. Điểm trùng nhau giữa 2 bản vẽ
+     (≤ 30 mm) = chỗ nối 2 bản vẽ; điểm còn lại = đầu mút của cả line. Điểm đầu line = điểm đầu của bản vẽ sheet nhỏ nhất. */
+  const lineOfDw=n=>skey(n).replace(/(-SD)?-\d{4}$/,'');
+  let lnKey='', lnVal=null;
+  function lineRun(lk){
+    if (!lk) return null;
+    const key=lk+'|'+st.isoEnds.size+'|'+SUPS.length; if (key===lnKey) return lnVal; lnKey=key; lnVal=null;
+    const num=v=>(v==null||v==='')?null:+v, D=[];
+    for (const r of SUPS){ if (!isDwg(r) || r[1]==='DRAFT' || r[3]==null || r[3]==='') continue; const n=String(r[0]); if (lineOfDw(n)!==lk) continue;
+      const R=st.isoEnds.get(skey(n))||null, T=R?runTree(R):null;
+      D.push({name:n, row:r, R, sh:+((/(\d{4})$/.exec(n)||[])[1]||0),
+        pts:T ? [T.P[0], ...T.leaf.map(i=>T.P[i])] : [{W:+r[3], N:+r[2], U:num(r[4]), l:''}]}); }
+    if (!D.length) return null;
+    D.sort((a,b)=>a.sh-b.sh);
+    const pts=[]; for (const d of D) d.pts.forEach((q,i)=>pts.push({q, d, i}));
+    const same=(a,b)=>Math.abs(a.W-b.W)<30 && Math.abs(a.N-b.N)<30 && (a.U==null||b.U==null||Math.abs(a.U-b.U)<30);
+    for (const x of pts) x.join=pts.some(y=>y.d!==x.d && same(x.q,y.q));
+    const ends=pts.filter(x=>!x.join), start=ends.find(x=>x.d===D[0]&&x.i===0) || ends[0] || pts[0];
+    return lnVal={lk, D, pts, ends, start};
+  }
+  const unitV=(dx,dy,fx,fy)=>{ const d=Math.hypot(dx,dy); return d<3?{x:fx,y:fy}:{x:dx/d,y:dy/d}; };
+  // khung chữ nhật của 1 nhãn label() (bản 2D gốc) - để biết chỗ đã có chữ mà không vẽ
+  function lblRect(x,y,text,align,base,size){
+    ctx.font=`600 ${size||12}px "JetBrains Mono",ui-monospace,monospace`;
+    const w=ctx.measureText(text).width+8, h=(size||12)+6;
+    return {bx:align==='center'?x-w/2:align==='right'?x-w:x, by:base==='middle'?y-h/2:base==='bottom'?y-h:y, w, h};
+  }
+  const hitR=(r,placed)=>placed.some(o=>r.bx<o.bx+o.w+3 && r.bx+r.w+3>o.bx && r.by<o.by+o.h+3 && r.by+r.h+3>o.by);
+  // tổng diện tích đè lên chữ đã có (để chọn chỗ ít đè nhất khi không còn chỗ trống)
+  const overR=(r,placed)=>placed.reduce((s,o)=>s+Math.max(0,Math.min(r.bx+r.w,o.bx+o.w)-Math.max(r.bx,o.bx))*Math.max(0,Math.min(r.by+r.h,o.by+o.h)-Math.max(r.by,o.by)),0);
+  // khung 2 dòng (nhãn + tọa độ): thử hướng dir rồi các hướng xoay dần, xa dần, chọn chỗ đầu tiên không đè chữ đã có
+  //   g = context vẽ (mặc định canvas 2D; lớp phủ 3D truyền oc)
+  function runBox(px,py,dir,l1,l2,col,placed,Wd,Hd,g){
+    g=g||ctx;
+    const F1='700 11.5px "JetBrains Mono",ui-monospace,monospace', F2='600 11.5px "JetBrains Mono",ui-monospace,monospace';
+    g.font=F1; const w1=g.measureText(l1).width; g.font=F2; const w2=g.measureText(l2).width;
+    const w=Math.max(w1,w2)+12, h=34, a0=Math.atan2(dir.y,dir.x);
+    let pick=null, least=null, leastA=Infinity;
+    for (const R of [24,40,60,86,120,160]){
+      for (const da of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.5,-2.5,Math.PI]){
+        const a=a0+da, ux=Math.cos(a), uy=Math.sin(a);
+        // tâm khung cách điểm R theo hướng (ux,uy), tính tới nửa kích thước khung theo hướng đó
+        const cx=px+ux*(R+w/2*Math.abs(ux)), cy=py+uy*(R+h/2*Math.abs(uy));
+        const r={bx:Math.max(4,Math.min(Wd-w-4,cx-w/2)), by:Math.max(4,Math.min(Hd-h-4,cy-h/2)), w, h};
+        if (!hitR(r,placed)){ pick=r; break; }
+        const A=overR(r,placed)+R*0.5; if (A<leastA){ leastA=A; least=r; }   // hết chỗ trống: chỗ ít đè nhất, ưu tiên gần
+      }
+      if (pick) break;
+    }
+    if (!pick) pick=least;
+    const bx=pick.bx, by=pick.by;
+    placed.push(pick);
+    const ex=Math.max(bx,Math.min(px,bx+w)), ey=Math.max(by,Math.min(py,by+h));
+    g.save(); g.setLineDash([]);
+    g.strokeStyle=col; g.lineWidth=1.2; g.beginPath(); g.moveTo(px,py); g.lineTo(ex,ey); g.stroke();
+    g.fillStyle=C.panel; g.globalAlpha=.95; g.fillRect(bx,by,w,h); g.globalAlpha=1;
+    g.lineWidth=1.5; g.strokeRect(bx+.5,by+.5,w-1,h-1);
+    g.textAlign='left'; g.textBaseline='middle';
+    g.font=F1; g.fillStyle=col; g.fillText(l1,bx+6,by+10);
+    g.font=F2; g.fillStyle=C.ink; g.fillText(l2,bx+6,by+24.5);
+    g.restore();
+  }
+  // đường dóng 1 điểm tới trục N / trục W gần nhất (cùng kiểu điểm đầu của bản 2D gốc, khác màu). Nhãn: tránh chữ đã có.
+  //   doN / doW = false: bỏ đường dóng đó (giá trị trùng với điểm đã vẽ - cùng N hoặc cùng W - đỡ lặp nhãn).
+  function runLeaders(x,y,g,col,placed,doN,doW){
+    const yg=sy(toY(g.gN.g)), xg=sx(toX(g.gW.g));
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.setLineDash([6,4]); ctx.beginPath();
+    if (doN){ ctx.moveTo(x,y); ctx.lineTo(x,yg); }
+    if (doW){ ctx.moveTo(x,y); ctx.lineTo(xg,y); }
+    ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=col;
+    for (const [ax,ay,on] of [[x,yg,doN],[xg,y,doW]]) if (on){ ctx.beginPath(); ctx.arc(ax,ay,3,0,7); ctx.fill(); }
+    ctx.restore();
+    const tN=`${g.gN.n}: ${fmt(Math.abs(g.gN.d))}`, tW=`${g.gW.n}: ${fmt(Math.abs(g.gW.d))}`;
+    const put=c=>{ let least=c[0], A0=Infinity;
+      for (const a of c){ const r=lblRect(...a); if(!hitR(r,placed)){ least=a; A0=-1; break; } const A=overR(r,placed); if(A<A0){ A0=A; least=a; } }
+      placed.push(lblRect(...least)); label(least[0],least[1],least[2],'#fff',col,least[3],least[4],least[5]); };
+    // nhãn trục N: cạnh đường dóng đứng, thử bên phải / trái, ở nhiều độ cao dọc đường dóng
+    if (doN){ const yN=[.5,.75,.25,.9,.1].map(f=>y+(yg-y)*f);
+      put([...yN.map(v=>[x+6,v,tN,'left','middle',12]), ...yN.map(v=>[x-6,v,tN,'right','middle',12])]); }
+    // nhãn trục W: trên / dưới đường dóng ngang, ở nhiều vị trí dọc đường dóng
+    if (doW){ const bW=yg>y?'bottom':'top', bW2=yg>y?'top':'bottom', oW=yg>y?-6:6;
+      if (Math.abs(xg-x)<70){ const xs=xg>=x?x+18:x-18, al=xg>=x?'left':'right';
+        put([[xs,y+(yg>y?-3:3),tW,al,bW,12],[xs,y-oW,tW,al,bW2,12],[xs,y+oW*4,tW,al,bW,12],[xs,y-oW*4,tW,al,bW2,12]]); }
+      else { const xW=[.5,.75,.25,.9,.1].map(f=>x+(xg-x)*f);
+        put([...xW.map(v=>[v,y+oW,tW,'center',bW,12]), ...xW.map(v=>[v,y-oW,tW,'center',bW2,12])]); } }
+  }
+  // (27/12/2026) chỗ nút / khung nổi trên mặt bằng: cột nút bên phải (.tools), dòng tọa độ dưới đáy, ký hiệu N-E góc trên trái
+  //   -> khung chữ tránh ra (điện thoại chật: khung điểm cuối từng nằm dưới cột nút, mất số EL)
+  const NS_BOX={bx:36, by:6, w:62, h:60};
+  function uiPlaced(){
+    const out=[{...NS_BOX}];
+    try{ const o=cv.getBoundingClientRect();
+      for (const el of vp.querySelectorAll('.tools, #readout')){ const r=el.getBoundingClientRect();
+        if (r.width && r.height && getComputedStyle(el).display!=='none') out.push({bx:r.left-o.left-2, by:r.top-o.top-2, w:r.width+4, h:r.height+4}); } }catch(e){}
+    return out;
+  }
+  // chỗ đã có chữ: nhãn bản 2D gốc vẽ quanh điểm đang xem (trục N, trục W, tên, cao độ so với sàn) + các điểm đánh dấu
+  function basePlaced(p,hiN,hiW,M){
+    const placed=uiPlaced(), x0=sx(toX(p.W)), y0=sy(toY(p.N)), yg0=sy(toY(hiN.g)), xg0=sx(toX(hiW.g));
+    placed.push(lblRect(x0+6,(y0+yg0)/2,`${hiN.n}: ${fmt(Math.abs(hiN.d))}`,'left','middle',13));
+    const tW0=`${hiW.n}: ${fmt(Math.abs(hiW.d))}`;
+    placed.push(Math.abs(xg0-x0)<70 ? lblRect(xg0>=x0?x0+18:x0-18,y0-3,tW0,xg0>=x0?'left':'right','bottom',13)
+                                     : lblRect((x0+xg0)/2,y0+(yg0>y0?-6:6),tW0,'center',yg0>y0?'bottom':'top',13));
+    if (p.name) placed.push(lblRect(x0-14,y0+14,p.name.slice(0,34),'right','top',12));
+    for (const m of M) placed.push({bx:m.x-15,by:m.y-15,w:30,h:30});
+    return placed;
+  }
+  // (27/12/2026) cao độ điểm đầu tính CÙNG CÁCH với điểm cuối: so với sàn có TOS gần nhất. Bản gốc ghi theo sàn đang xem
+  //   (sàn bên dưới) cố định ở (x+14, y+14) -> trên điện thoại (tỉ lệ nhỏ) đè lên nhãn trục N của chính nó.
+  //   Nên: lúc gọi drawActive gốc thì BỎ nhãn đó (móc label), rồi tự đặt nhãn theo sàn gần nhất ở chỗ không đè chữ.
+  let skipLbl=null;
+  const label0=label;
+  label=function(x,y,text){ if (skipLbl!==null && text===skipLbl){ skipLbl=null; return; } return label0.apply(this,arguments); };
+  const baseDeckTxt=p=>(p && p.U!=null && !isNaN(p.U)) ? `${S.lay.k}: ${fmt(p.U-S.lay.tos)}` : null;
+  // chọn chỗ ngay (giữ chỗ trong placed), trả về hàm vẽ để gọi sau khi bản gốc vẽ xong điểm đầu (nhãn nằm trên cùng)
+  function startDeck(p,placed){
+    if (!p || p.U==null || isNaN(p.U)) return ()=>{};
+    const Ln=nearDeck(p)||S.lay, d=p.U-Ln.tos, t=`${Ln.k}: ${d<0?'-':''}${fmt(Math.abs(d))}`, x=sx(toX(p.W)), y=sy(toY(p.N));
+    const cands=[[x+14,y+14,t,'left','top',13],[x+14,y-14,t,'left','bottom',13],[x-14,y-14,t,'right','bottom',13],
+                 [x+20,y,t,'left','middle',13],[x-20,y,t,'right','middle',13],[x-14,y+14,t,'right','top',13]];
+    let pick=cands[0], A0=Infinity;
+    for (const a of cands){ const r=lblRect(...a); if (!hitR(r,placed)){ pick=a; A0=-1; break; } const A=overR(r,placed); if (A<A0){ A0=A; pick=a; } }
+    placed.push(lblRect(...pick));
+    return ()=>label(pick[0],pick[1],t,'#fff',C.dim,pick[3],pick[4],13);
+  }
+  const drawActive0=drawActive;
+  const drawBase=(p,hiN,hiW,Wd,Hd)=>{ skipLbl=baseDeckTxt(p); try{ drawActive0(p,hiN,hiW,Wd,Hd); } finally { skipLbl=null; } };
+  drawActive=function(p,hiN,hiW,Wd,Hd){
+    // (28/12/2026) tìm theo Line: mọi Drawing No của line · tìm theo spool (ước tính được vị trí): chỉ phần spool trên bản vẽ
+    if (p && p.ln){ const LR=lineRun(p.ln); if (LR) return drawLine(p,LR,hiN,hiW,Wd,Hd); }
+    const R=isoRun(p);
+    if (R && p.sp){ const SP=spSpan(R,p.name,p.sp); if (SP) return drawSpool(p,R,SP,Wd,Hd); }
+    if (!R){   // không có điểm cuối: chấm như bản gốc; tìm theo spool thì thêm khung SPOOL cạnh chấm
+      const x=sx(toX(p.W)), y=sy(toY(p.N)), pl=basePlaced(p,hiN,hiW,[{x,y}]), sd=startDeck(p,pl);
+      drawBase(p,hiN,hiW,Wd,Hd); sd();
+      if (p && p.sp){ const l=spLines(p); runBox(x,y,{x:.7,y:-.7},l[0],l[1],SPC,pl,Wd,Hd); }
+      return;
+    }
+    const L=S.lay, T=runTree(R), colE=C.pt2||C.lead;
+    const M=T.P.map(q=>({q, x:sx(toX(q.W)), y:sy(toY(q.N))}));
+    // 0. chỗ đã có chữ: nhãn bản gốc vẽ quanh điểm đầu + các điểm đánh dấu; giữ chỗ nhãn cao độ điểm đầu trước tiên
+    const placed=basePlaced(p,hiN,hiW,M), sd=startDeck(p,placed);
+    // 1. đường dóng điểm cuối (dưới cùng); cùng N / cùng W với điểm đã dóng (điểm đầu, điểm cuối trước) thì không dóng lại
+    const seenN=new Set([Math.round(R.a.N)]), seenW=new Set([Math.round(R.a.W)]);
+    for (const i of T.leaf){ const q=M[i].q, kN=Math.round(q.N), kW=Math.round(q.W);
+      runLeaders(M[i].x,M[i].y,nearG(q,L),colE,placed,!seenN.has(kN),!seenW.has(kW)); seenN.add(kN); seenW.add(kW); }
+    // 2. ống (mặt bằng): line như đợt đầu, đi theo đường đi của ống giữa điểm đầu và điểm cuối (runGeo); chưa có -> đoạn thẳng
+    const G=runGeo(R,p.name);
+    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.setLineDash([]);
+    if (G){ ctx.setLineDash(G.unsure?[14,9]:[]);   // (28/12/2026) đường chưa khớp ISO: nét đứt (chỉ tham khảo)
+      for (const [w,col] of [[10,C.panel],[6,C.hot]]){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath();
+        for (const ln of G.lines) ln.forEach((q,i)=>{ const X=sx(q[0]), Y=sy(q[1]); if (i) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); });
+        ctx.stroke(); }
+      ctx.setLineDash([]); }
+    else for (const [i,j] of T.ed){ const a=M[i], b=M[j];
+      ctx.strokeStyle=C.panel; ctx.lineWidth=10; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      ctx.strokeStyle=C.hot; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    for (let i=1;i<M.length;i++){ const m=M[i];   // điểm cuối: chấm tròn tím (như điểm đầu) · điểm giữa: chấm nhỏ · trùng W/N (ống đứng): vòng ngoài
+      ctx.beginPath();
+      if (T.deg[i]>1){ ctx.arc(m.x,m.y,4.5,0,7); ctx.fillStyle=C.panel; ctx.strokeStyle=colE; ctx.lineWidth=2.5; }
+      else { ctx.arc(m.x,m.y,8,0,7); ctx.fillStyle=colE; ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; }
+      ctx.fill(); ctx.stroke();
+      if (T.nb[i].some(j=>Math.hypot(M[j].x-m.x,M[j].y-m.y)<4)){ ctx.beginPath(); ctx.arc(m.x,m.y,19,0,7); ctx.strokeStyle=colE; ctx.stroke(); } }
+    ctx.restore();
+    drawBase(p,hiN,hiW,Wd,Hd);   // 3. điểm đầu như bản 2D gốc (đường dóng, chấm nhấp nháy, tên)
+    sd();                        //    cao độ điểm đầu theo sàn gần nhất (giống điểm cuối), chỗ đã chọn ở bước 0
+    if (G && G.trace){ const r=6;   // đường đi của ống cũng là "chỗ đã có" -> khung chữ không che đường
+      for (const t of G.trace){ const X=sx(t[0]), Y=sy(t[1]); placed.push({bx:X-r,by:Y-r,w:2*r,h:2*r}); } }
+    // 4. khung tọa độ như trên bản vẽ (điểm đầu + điểm cuối), ưu tiên hướng ra xa đoạn nối, không đè chữ đã có
+    const away=i=>{ const nb=T.nb[i]; if(!nb.length) return {x:-.7,y:-.7}; let cx=0, cy=0;
+      for (const j of nb){ cx+=M[j].x/nb.length; cy+=M[j].y/nb.length; } return unitV(M[i].x-cx,M[i].y-cy,i?.7:-.7,i?.7:-.7); };
+    // cao độ điểm cuối so với sàn gần đó (như nhãn "MD: 664" của điểm đầu), đặt chỗ không đè chữ
+    for (const i of T.leaf){ const q=M[i].q; if (q.U==null||isNaN(q.U)) continue;
+      const Lq=nearDeck(q)||S.lay, dq=q.U-Lq.tos, t=`${Lq.k}: ${dq<0?'-':''}${fmt(Math.abs(dq))}`, x=M[i].x, y=M[i].y;
+      const cands=[[x+14,y+14,t,'left','top',13],[x-14,y+14,t,'right','top',13],[x+14,y-14,t,'left','bottom',13],[x-14,y-14,t,'right','bottom',13]];
+      let pick=cands[0], A0=Infinity;
+      for (const a of cands){ const r=lblRect(...a); if (!hitR(r,placed)){ pick=a; A0=-1; break; } const A=overR(r,placed); if (A<A0){ A0=A; pick=a; } }
+      placed.push(lblRect(...pick)); label(pick[0],pick[1],t,'#fff',C.dim,pick[3],pick[4],13); }
+    runBox(M[0].x,M[0].y,away(0),T.ten(0)+(R.a.l?' · '+R.a.l:''),cTxt(R.a),C.hot,placed,Wd,Hd);
+    for (const i of T.leaf) runBox(M[i].x,M[i].y,away(i),T.ten(i)+(M[i].q.l?' · '+M[i].q.l:''),cTxt(M[i].q),colE,placed,Wd,Hd);
+    // 5. tìm theo spool: khung SPOOL ở giữa đoạn đầu tiên (spool nằm trên bản vẽ này; ISO không có tọa độ riêng từng spool)
+    if (p.sp && T.ed.length){ const [i,j]=T.ed[0], a=M[i], b=M[j], l=spLines(p);
+      runBox((a.x+b.x)/2,(a.y+b.y)/2,unitV(-(b.y-a.y),b.x-a.x,0,-1),l[0],l[1],SPC,placed,Wd,Hd); }
+  };
+  // nhãn nhỏ đặt ở chỗ đầu tiên không đè chữ (không còn chỗ trống: chỗ ít đè nhất)
+  function putLbl(c,placed,col,bg){ let pick=c[0], A0=Infinity;
+    for (const a of c){ const r=lblRect(...a); if (!hitR(r,placed)){ pick=a; A0=-1; break; } const A=overR(r,placed); if (A<A0){ A0=A; pick=a; } }
+    placed.push(lblRect(...pick)); label(pick[0],pick[1],pick[2],col,bg,pick[3],pick[4],pick[5]); }
+  // cao độ so với sàn gần nhất cạnh 1 điểm (như "MD: -496")
+  function deckAt(q,x,y,placed){ if (q.U==null||isNaN(q.U)) return; const Lq=nearDeck(q)||S.lay, d=q.U-Lq.tos, t=`${Lq.k}: ${d<0?'-':''}${fmt(Math.abs(d))}`;
+    putLbl([[x+14,y+14,t,'left','top',13],[x-14,y+14,t,'right','top',13],[x+14,y-14,t,'left','bottom',13],[x-14,y-14,t,'right','bottom',13]],placed,'#fff',C.dim); }
+  const strokeLines=(lines,w,col,dash)=>{ ctx.setLineDash(dash||[]); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath();
+    for (const ln of lines) ln.forEach((q,i)=>{ const X=sx(q[0]), Y=sy(q[1]); if (i) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); }); ctx.stroke(); ctx.setLineDash([]); };
+  const sheetTxt=n=>String(n).replace(/^.*?-((SD-)?\d{4})$/i,'$1');
+  // (28/12/2026) SPOOL: đường đi cả bản vẽ (cam) + phần của spool (màu spool, đậm hơn); điểm đầu spool như điểm đang xem của bản
+  //   gốc (dóng trục, chấm nhấp nháy), điểm cuối spool dóng trục + chấm màu spool; khung tọa độ ghi "≈" (ước tính)
+  function drawSpool(p,R,SP,Wd,Hd){
+    const L=S.lay, T=runTree(R), colE=C.pt2||C.lead, G=runGeo(R,p.name);
+    const a=SP.a, b=SP.b, xa=sx(toX(a.W)), ya=sy(toY(a.N)), xb=sx(toX(b.W)), yb=sy(toY(b.N));
+    const gA=nearG(a,L), gB=nearG(b,L), fake={W:a.W, N:a.N, U:a.U, name:''};
+    const M=T.P.map(q=>({q, x:sx(toX(q.W)), y:sy(toY(q.N))}));
+    const placed=basePlaced(fake,gA.gN,gA.gW,[{x:xa,y:ya},{x:xb,y:yb}]), sd=startDeck(fake,placed);
+    for (const m of M) placed.push({bx:m.x-8,by:m.y-8,w:16,h:16});
+    runLeaders(xb,yb,gB,SPC,placed,Math.round(b.N)!==Math.round(a.N),Math.round(b.W)!==Math.round(a.W));
+    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.setLineDash([]);
+    if (G){ strokeLines(G.lines,10,C.panel); strokeLines(G.lines,6,C.hot); }
+    strokeLines(SP.segs,13,C.panel); strokeLines(SP.segs,8,SPC);
+    M.forEach((m,i)=>{ if (i && T.deg[i]>1) return;   // điểm đầu / điểm cuối của bản vẽ: chấm nhỏ
+      ctx.beginPath(); ctx.arc(m.x,m.y,5,0,7); ctx.fillStyle=i?colE:C.hot; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke(); });
+    ctx.restore();
+    drawBase(fake,gA.gN,gA.gW,Wd,Hd); sd();
+    ctx.save(); ctx.beginPath(); ctx.arc(xb,yb,8,0,7); ctx.fillStyle=SPC; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke(); ctx.restore();
+    if (G && G.trace) for (const t of G.trace){ const X=sx(t[0]), Y=sy(t[1]); placed.push({bx:X-6,by:Y-6,w:12,h:12}); }
+    deckAt(b,xb,yb,placed);
+    { const t=String(p.name), x=M[0].x, y=M[0].y;   // tên bản vẽ cạnh điểm đầu bản vẽ
+      putLbl([[x-10,y+10,t,'right','top',11],[x+10,y+10,t,'left','top',11],[x-10,y-10,t,'right','bottom',11],[x+10,y-10,t,'left','bottom',11]],placed,C.ink,C.panel); }
+    const tl=spTail(spDisp(p.sp)), xm=(xa+xb)/2, ym=(ya+yb)/2;
+    runBox(xa,ya,unitV(xa-xm,ya-ym,-.7,-.7),`ĐẦU SPOOL ${tl} ≈`,cTxt(a),SPC,placed,Wd,Hd);
+    runBox(xb,yb,unitV(xb-xm,yb-ym,.7,.7),`CUỐI SPOOL ${tl} ≈`,cTxt(b),SPC,placed,Wd,Hd);
+    const l=spLines(p); runBox(xm,ym,unitV(-(yb-ya),xb-xa,0,-1),l[0],l[1],SPC,placed,Wd,Hd);
+  }
+  // (28/12/2026) LINE: đường đi gộp của mọi Drawing No; đầu line (điểm đang xem) + các đầu mút khác của line (khung tọa độ,
+  //   dóng trục, cao độ so với sàn); chỗ nối 2 bản vẽ = vòng nhỏ; tên tờ (SD-000n) ở giữa đường đi của từng bản vẽ
+  function drawLine(p,LR,hiN,hiW,Wd,Hd){
+    const L=S.lay, colE=C.pt2||C.lead, xy=q=>({x:sx(toX(q.W)), y:sy(toY(q.N))});
+    const P=LR.pts.map(o=>Object.assign(xy(o.q),{o}));
+    const placed=basePlaced(p,hiN,hiW,P), sd=startDeck(p,placed);
+    const E=LR.ends.filter(o=>o!==LR.start), Eb=E.slice(0,8);   // khung tọa độ tối đa 8 đầu mút (line nhiều nhánh)
+    const seenN=new Set([Math.round(p.N)]), seenW=new Set([Math.round(p.W)]);
+    for (const o of Eb){ const m=xy(o.q), kN=Math.round(o.q.N), kW=Math.round(o.q.W);
+      runLeaders(m.x,m.y,nearG(o.q,L),colE,placed,!seenN.has(kN),!seenW.has(kW)); seenN.add(kN); seenW.add(kW); }
+    const Gs=LR.D.map(d=>d.R?geoLazy(d.R,d.name):false);
+    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.setLineDash([]);
+    for (const [w,col] of [[10,C.panel],[6,C.hot]]){
+      LR.D.forEach((d,k)=>{ const G=Gs[k];
+        if (G) strokeLines(G.lines,w,col,G.unsure?[14,9]:null);
+        else if (d.R){ const T=runTree(d.R); strokeLines(T.ed.map(([i,j])=>[[toX(T.P[i].W),toY(T.P[i].N)],[toX(T.P[j].W),toY(T.P[j].N)]]),w,col); } }); }
+    for (const m of P){ if (m.o===LR.start) continue; ctx.beginPath();
+      if (m.o.join){ ctx.arc(m.x,m.y,5.5,0,7); ctx.fillStyle=C.panel; ctx.strokeStyle=colE; ctx.lineWidth=2.5; }
+      else { ctx.arc(m.x,m.y,8,0,7); ctx.fillStyle=colE; ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; }
+      ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    drawBase(p,hiN,hiW,Wd,Hd); sd();
+    Gs.forEach(G=>{ if (G && G.trace) for (const t of G.trace){ const X=sx(t[0]), Y=sy(t[1]); placed.push({bx:X-6,by:Y-6,w:12,h:12}); } });
+    for (const o of Eb){ const m=xy(o.q); deckAt(o.q,m.x,m.y,placed); }
+    LR.D.forEach((d,k)=>{ const G=Gs[k]; let mp=null;   // tên tờ ở giữa đường đi của bản vẽ
+      if (G && G.lines[0]){ const ln=G.lines[0]; let tot=0; for (let i=1;i<ln.length;i++) tot+=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);
+        let acc=0; for (let i=1;i<ln.length&&!mp;i++){ const s=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);
+          if (acc+s>=tot/2){ const f=s?(tot/2-acc)/s:0; mp={x:sx(ln[i-1][0]+(ln[i][0]-ln[i-1][0])*f), y:sy(ln[i-1][1]+(ln[i][1]-ln[i-1][1])*f)}; } acc+=s; } }
+      if (!mp){ const a=xy(d.pts[0]), b=xy(d.pts[1]||d.pts[0]); mp={x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
+      const t=sheetTxt(d.name), x=mp.x, y=mp.y;
+      putLbl([[x+8,y-8,t,'left','bottom',11],[x-8,y-8,t,'right','bottom',11],[x+8,y+8,t,'left','top',11],[x-8,y+8,t,'right','top',11]],placed,C.ink,C.panel); });
+    const cx=P.reduce((s,m)=>s+m.x,0)/P.length, cy=P.reduce((s,m)=>s+m.y,0)/P.length, s0=xy(LR.start.q);
+    runBox(s0.x,s0.y,unitV(s0.x-cx,s0.y-cy,-.7,-.7),'ĐẦU LINE'+(LR.start.q.l?' · '+LR.start.q.l:''),cTxt(LR.start.q),C.hot,placed,Wd,Hd);
+    Eb.forEach((o,k)=>{ const m=xy(o.q);
+      runBox(m.x,m.y,unitV(m.x-cx,m.y-cy,.7,.7),'CUỐI LINE'+(E.length>1?' '+(k+1):'')+(o.q.l?' · '+o.q.l:''),cTxt(o.q),colE,placed,Wd,Hd); });
+  }
+  // chế độ "Tìm nhiều": Drawing No cũng vẽ thành đoạn (không nhãn tọa độ để khỏi rối), dưới các chấm của bản gốc
+  const drawMulti0=drawMulti;
+  drawMulti=function(Wd,Hd){
+    // che mũi tên "PN" cũ (góc dưới phải) NGAY SAU khi bản gốc vẽ nó, trước mọi nhãn -> không che mất khung chữ (điện thoại chật)
+    if (S.mode!=='3d'){ ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); ctx.fillStyle=C.canvas; ctx.fillRect(Wd-94,Hd-58,28,50); ctx.restore(); }
+    const L=S.lay;
+    for (const q of S.multi){ if (q.lay!==L) continue; const R=isoRun(q); if(!R) continue;
+      const T=runTree(R), M=T.P.map(e=>({x:sx(toX(e.W)), y:sy(toY(e.N))}));
+      ctx.save(); ctx.lineCap='round'; ctx.setLineDash([]); ctx.strokeStyle=C.pt2;
+      ctx.globalAlpha=.85; ctx.lineWidth=4;
+      for (const [i,j] of T.ed){ ctx.beginPath(); ctx.moveTo(M[i].x,M[i].y); ctx.lineTo(M[j].x,M[j].y); ctx.stroke(); }
+      ctx.globalAlpha=1; ctx.fillStyle=C.pt2; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+      for (const i of T.leaf){ ctx.beginPath(); ctx.arc(M[i].x,M[i].y,5,0,7); ctx.fill(); ctx.stroke(); }
+      ctx.restore(); }
+    drawMulti0(Wd,Hd);
+  };
+  // khung nhìn vừa cả đoạn ống lẫn các trục được dóng tới (bản gốc: 30 m quanh 1 điểm -> đoạn ngắn chỉ còn vài pixel)
+  const focusPoint0=focusPoint;
+  focusPoint=function(p){
+    const R=S.mode!=='3d' && isoRun(p);
+    const L=(p&&p.lay)||S.lay, xs=[], ys=[];
+    const add=(q,grid)=>{ xs.push(toX(q.W)); ys.push(toY(q.N)); if (grid){ const g=nearG(q,L); xs.push(toX(g.gW.g)); ys.push(toY(g.gN.g)); } };   // + chân đường dóng tới trục
+    const addBox=b=>{ if (b){ xs.push(b[0],b[2]); ys.push(b[1],b[3]); } };
+    const LR=S.mode!=='3d' && p && p.ln && lineRun(p.ln), SP=R && p.sp ? spSpan(R,p.name,p.sp) : null;
+    if (LR){   // (28/12/2026) line: mọi điểm của các bản vẽ + đường đi đã tính
+      for (const o of LR.pts) add(o.q, !o.join);
+      for (const d of LR.D){ const G=geoMem.get(skey(d.name)); if (G) addBox(G.box); } }
+    else if (SP){ add(SP.a,true); add(SP.b,true); addBox(SP.box); }   // (28/12/2026) spool: chỉ phần của spool
+    else {
+      if (!R) return focusPoint0(p);
+      const T=runTree(R);
+      T.P.forEach((q,i)=>add(q, i===0 || T.deg[i]<=1));
+      const G=runGeo(R,p.name); if (G) addBox(G.box);   // + đường đi của ống
+    }
+    const r=vp.getBoundingClientRect(), x1=Math.min(...xs), x2=Math.max(...xs), y1=Math.min(...ys), y2=Math.max(...ys);
+    const ph=r.width<600, k=ph?1.25:1.6, m=ph?4000:6000;   // điện thoại (khung hẹp): ôm sát hơn để đoạn ống không bé tí
+    const s=Math.min(r.width/Math.max(m,(x2-x1)*k), r.height/Math.max(m,(y2-y1)*k));
+    S.view.s=s; S.view.ox=r.width/2-(x1+x2)/2*s; S.view.oy=r.height/2+(y1+y2)/2*s;
+    draw();
+  };
+  // khung chữ bên trái (dưới ô Tìm kiếm, chỉ ở 2D): tọa độ điểm đầu / điểm cuối + khoảng cách tới trục - đọc dễ trên điện thoại.
+  //   Bản 2D gốc không có khung kết quả (repBody) -> tự tạo, cùng kiểu thẻ thông tin 3D (card3). Cập nhật mỗi lần vẽ 2D,
+  //   chỉ dựng lại khi đổi Drawing No / sàn.
+  let runEl=null, runKey='';
+  function runPanel(){
+    const p=S.pts[S.act], R=S.mode!=='3d' && isoRun(p), LR=S.mode!=='3d' && p && p.ln ? lineRun(p.ln) : null;
+    const show=S.mode!=='3d' && p && (R || p.sp || LR);
+    const SP=show && R && p.sp ? spSpan(R,p.name,p.sp) : null;
+    const key=show ? skey(p.name)+'|'+(p.sp||'')+'|'+(p.ln||'')+'|'+((p.lay||S.lay).k)+'|'+(R?1:0)+'|'+(st.spst?st.spst.size:0)+'|'+(st.ch.P&&st.ch.P.status==='ok'?1:0)+'|'+(SP?1:SP===false?2:0)+'|'+(LR?LR.D.length+':'+LR.D.filter(d=>geoMem.has(skey(d.name))).length:0) : '';
+    if (key===runKey) return; runKey=key;
+    if (!runEl){ const first=document.querySelector('aside.console .b-in'); if(!first) return;
+      runEl=document.createElement('section'); runEl.className='box card3 runbox3'; runEl.hidden=true;
+      first.parentNode.insertBefore(runEl, first.nextSibling); }
+    if (!show){ runEl.hidden=true; runEl.innerHTML=''; return; }
+    { const first=document.querySelector('aside.console .b-in');   // luôn ngay dưới ô Tìm kiếm (khung tình trạng spool cũng chèn vào đây)
+      if (first && runEl.previousElementSibling!==first) first.parentNode.insertBefore(runEl, first.nextSibling); }
+    const L=p.lay||S.lay;
+    const row=(t,q,cls,extra)=>{ const g=nearG(q,L);
+      return `<div class="run3 ${cls}"><div class="t">${t}${q.l?` · <span>${esc(q.l)}</span>`:''}</div><div class="c">${esc(cTxt(q))}</div>`+
+        `<div class="g">Trục <b>${esc(g.gN.n)}</b>: ${fmt(Math.abs(g.gN.d))} mm · trục <b>${esc(g.gW.n)}</b>: ${fmt(Math.abs(g.gW.d))} mm${deckTxt(q)}</div>${extra||''}</div>`; };
+    // (28/12/2026) tìm theo Line: đầu / cuối của cả line + đầu / cuối từng Drawing No
+    if (LR){ try{
+      const E=LR.ends.filter(o=>o!==LR.start), cTx=q=>`${cW(q.W)} ${cN(q.N)} ${cEL(q.U)}`;
+      const dws=LR.D.map(d=>{ const a=d.pts[0], e=d.pts.slice(1);
+        const Gd=d.R&&geoMem.get(skey(d.name));
+        return `<div class="ln4"><b>${esc(sheetTxt(d.name))}</b> <span>${esc(d.name)}</span>`+(Gd&&Gd.unsure?' <em class="w3">đường đi chưa khớp ISO (nét đứt)</em>':'')+
+          `<div class="g">Đầu: ${esc(cTx(a))}</div>`+(e.length?e.map((q,k)=>`<div class="g">Cuối${e.length>1?' '+(k+1):''}: ${esc(cTx(q))}</div>`).join('')
+            : '<div class="g">(bản vẽ chỉ có 1 tọa độ)</div>')+`</div>`; }).join('');
+      runEl.innerHTML=`<div class="ck3">Line · đường ống trên 2D</div><div class="cn3">${esc(String(p.name))}</div>`+
+        `<div class="g3">${LR.D.length} drawing · ${1+E.length} đầu mút của line</div>`+
+        `<div class="runs3">`+row('Điểm đầu line',LR.start.q,'a')+E.map((o,k)=>row('Điểm cuối line'+(E.length>1?' '+(k+1):''),o.q,'e',
+          `<div class="g">Bản vẽ ${esc(sheetTxt(o.d.name))}</div>`)).join('')+`</div>`+
+        `<div class="gh3">Từng drawing (đầu → cuối)</div><div class="lns4">${dws}</div>`;
+      runEl.hidden=false; }catch(e){ console.warn('Không hiện được line', e); runEl.hidden=true; }
+      return; }
+    // (27/12/2026) tìm theo spool: phần SPOOL (tình trạng, các spool cùng bản vẽ) đặt trên phần tọa độ của bản vẽ
+    //   (28/12/2026) + điểm đầu / điểm cuối spool ƯỚC TÍNH từ bảng CUT PIPE LENGTH
+    const spH=!p.sp ? '' : (()=>{ const s=spStat(p.sp), o=spOf(s.k), Ls=spOnDw(p.name);
+      const pos=SP ? `<div class="runs3">`+row('Điểm đầu spool ≈',SP.a,'s')+row('Điểm cuối spool ≈',SP.b,'s')+`</div>`+
+          `<div class="hint3">≈ ước tính: các đoạn ống cắt trong bảng CUT PIPE LENGTH (LENGTH − EXTRA) xếp lần lượt dọc đường đi của ống trong model (trừ phần co ở chỗ rẽ).</div>`
+        : `<div class="hint3">${SP===false ? ((()=>{ const G=R&&geoMem.get(skey(p.name)); return G&&G.unsure; })()
+              ? 'Chưa ước tính vị trí spool vì đường đi trên 2D của bản vẽ chưa khớp hết với ISO (tránh chỉ sai chỗ): đoạn vẽ là cả bản vẽ chứa spool này.'
+              : 'Chưa ước tính được vị trí spool (bản vẽ không có bảng CUT PIPE LENGTH hoặc không khớp đường ống trong model): đoạn vẽ trên 2D là cả bản vẽ chứa spool này.')
+            : 'Đang tính vị trí spool trên đường ống…'}</div>`;
+      return `<div class="sp4"><div class="c"><span class="sw3" style="background:${o.css}"></span>${esc(spDisp(p.sp))}</div>`+
+        `<div class="g"><b>${esc(o.n)}</b>${s.d?' · '+esc(s.d):''}</div>`+
+        `<div class="g">Thuộc bản vẽ <b>${esc(String(p.name))}</b>${Ls.length>1?' · cùng bản vẽ: '+Ls.map(r=>{ const k=spOf(spStat(r[0]).k);
+          return `<span class="sw3" style="background:${k.css}" title="${esc(k.n)}"></span>${esc(spTail(r[0]))}`; }).join(' '):''}</div>`+pos+`</div>`; })();
+    if (!R){   // bản vẽ chỉ có 1 tọa độ (không có điểm cuối)
+      const L0=p.lay||S.lay, g=nearG(p,L0);
+      runEl.innerHTML=`<div class="ck3">Spool · trên 2D</div><div class="cn3">${esc(spDisp(p.sp))}</div>`+spH+
+        `<div class="runs3"><div class="run3 a"><div class="t">Tọa độ trên bản vẽ (chỉ có 1 điểm)</div><div class="c">${esc(cTxt(p))}</div>`+
+        `<div class="g">Trục <b>${esc(g.gN.n)}</b>: ${fmt(Math.abs(g.gN.d))} mm · trục <b>${esc(g.gW.n)}</b>: ${fmt(Math.abs(g.gW.d))} mm</div></div></div>`;
+      runEl.hidden=false; return;
+    }
+    try{
+      const dEnd=q=>{ const d=Math.hypot(q.W-R.a.W,q.N-R.a.N), z=(q.U!=null&&R.a.U!=null)?q.U-R.a.U:null;
+        return `<div class="g">Cách điểm đầu: mặt bằng ≈ ${fmt(d)} mm${z!=null?` · cao độ ${z>0?'+':z<0?'−':''}${fmt(Math.abs(z))} mm`:''}</div>`; };
+      const T=runTree(R), cap=s=>s.charAt(0)+s.slice(1).toLowerCase();
+      const ids=[0, ...T.leaf, ...T.P.map((_,i)=>i).filter(i=>i>0&&T.deg[i]>1)];   // đầu, các điểm cuối, rồi điểm giữa
+      const h=`<div class="runs3">`+ids.map(i=>row(cap(T.ten(i)),T.P[i],i===0?'a':T.deg[i]>1?'m':'e',i===0?'':dEnd(T.P[i]))).join('')+
+        (()=>{ const G=runGeo(R,p.name);
+          if (!G) return `<div class="hint3">Trên 2D: đoạn thẳng nối điểm đầu và điểm cuối ghi trên bản vẽ (chưa có / chưa khớp đường ống trong model 3D).</div>`;
+          // (28/12/2026) đường đi chưa khớp ISO: nói rõ, không để người xem tưởng là đúng
+          return G.unsure ? `<div class="warn3"><b>Đường đi trên 2D chưa khớp hết với ISO</b> (nét đứt, chỉ để tham khảo, xem bản vẽ ISO): ${G.unsure.map(esc).join(' · ')}</div>` : ''; })()+`</div>`;
+      runEl.innerHTML=(p.sp ? `<div class="ck3">Spool · đoạn ống trên 2D</div><div class="cn3">${esc(spDisp(p.sp))}</div>`+spH+`<div class="gh3">${esc(String(p.name))}</div>`
+                            : `<div class="ck3">Drawing No · đoạn ống trên 2D</div><div class="cn3">${esc(String(p.name))}</div>`)+h;
+      runEl.hidden=false;
+    }catch(e){ console.warn('Không hiện được điểm đầu/cuối', e); runEl.hidden=true; }
+  }
+  // (27/12/2026) ký hiệu hướng N (lên) + E (sang phải) ở góc trên trái mặt bằng 2D (thay mũi tên "PN" của bản gốc ở góc dưới phải)
+  //   Mặt bằng: X = W0 - W -> sang phải là phía Đông; lên là phía Bắc.
+  function drawNS(){
+    const Wd=cv.width/DPR, Hd=cv.height/DPR;
+    ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); ctx.setLineDash([]); ctx.globalAlpha=1;
+    const {bx,by,w,h}=NS_BOX, ox=bx+14, oy=by+h-14, L=30;                // sát mép trên, ngay dưới nút 2D / 3D (người dùng muốn để cao hơn)
+    ctx.fillStyle=C.panel; ctx.globalAlpha=.92; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx,by,w,h,6); else ctx.rect(bx,by,w,h); ctx.fill(); ctx.globalAlpha=1;
+    ctx.strokeStyle=C.line||C.grid; ctx.lineWidth=1; ctx.stroke();
+    const arrow=(dx,dy)=>{ const ex=ox+dx*L, ey=oy+dy*L, px=-dy, py=dx;   // thân + đầu mũi tên
+      ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ex-dx*8,ey-dy*8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex-dx*11+px*5,ey-dy*11+py*5); ctx.lineTo(ex-dx*8,ey-dy*8); ctx.lineTo(ex-dx*11-px*5,ey-dy*11-py*5); ctx.closePath(); ctx.fill(); };
+    ctx.strokeStyle=C.ink; ctx.fillStyle=C.ink; ctx.lineWidth=1.6;
+    arrow(0,-1); arrow(1,0);
+    ctx.beginPath(); ctx.arc(ox,oy,2.5,0,7); ctx.fill();
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='700 14px "Barlow Condensed",sans-serif';
+    ctx.fillText('N',ox,oy-L-6); ctx.fillText('E',ox+L+7,oy);
+    ctx.restore();
+  }
+  const draw0=draw;
+  draw=function(){ draw0(); if (S.mode!=='3d'){ try{ drawNS(); }catch(e){} } try{ runPanel(); }catch(e){} };
+  // (27/12/2026) tab sàn 2D ghi cao độ TOS đủ 3 số lẻ (34.000, 26.000, 18.000 ... giống SD 13.500); bản gốc bỏ phần lẻ khi chẵn nghìn.
+  //   Đã đối chiếu model 3D: mặt trên dầm MD 34000 · ID 26000 · CD 18000 · SD 13500; E-House Lv2 31864, Lv3 36290 (mép mái).
+  const renderTabs0=renderTabs;
+  renderTabs=function(){ renderTabs0(); if (S.mode==='3d') return;
+    try{ $('tabs').querySelectorAll('button[data-k]').forEach(b=>{ const L=LAYOUTS.find(l=>l.k===b.dataset.k), sm=b.querySelector('small');
+      if (L && sm) sm.textContent=(L.tos/1000).toFixed(3); }); }catch(e){} };
+  setTimeout(()=>{ try{ if (S.mode!=='3d' && $('tabs') && $('tabs').children.length) renderTabs(); }catch(e){} },0);
+  // gõ số spool rồi bấm "Toạ Độ" (tìm của bản 2D gốc): đổi sang Drawing No chứa spool, addPoint gắn lại p.sp + giữ số spool trong ô
+  let spPend=null;
+  const findSups0=findSups;
+  findSups=function(q){
+    const r=findSups0(q); if (r.length || !st.spst) return r;
+    const s=st.spst.get(spKey(q)); if (!s) return r;
+    const d=dwRow(s[10]); if (!d) return r;
+    spPend={sp:String(s[0]), dk:skey(d[0])}; return [d];
+  };
+  const addPoint0=addPoint;
+  addPoint=function(p){
+    if (p && !p.sp && spPend && skey(p.name)===spPend.dk) p.sp=spPend.sp;
+    spPend=null;
+    addPoint0(p);
+    if (p && p.sp){ const i=$('iName'); if (i) i.value=spDisp(p.sp); }
+  };
+  // khối ISO nạp xong sau khi trang đã mở sẵn 1 Drawing No (link #p=...): vẽ lại thành đoạn ống
+  function runReady(){ const p=S.pts[S.act]; if(!isoRun(p)) return; if (S.mode!=='3d') focusPoint(p); else runPanel(); }
 
   new ResizeObserver(()=>{ if(S.mode==='3d'){ size(); st.dirty=true; loop(); } }).observe(vp);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ st.dirty=true; loop(); });
