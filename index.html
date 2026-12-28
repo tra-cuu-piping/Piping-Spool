@@ -1156,6 +1156,16 @@ void main(){
   const fmtD=s=>{ if(!s||s==='x') return ''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m?`${m[3]}/${m[2]}/${m[1]}`:s; };
   // mã + ngày của mốc mới nhất đã đạt (cột 2..9 = mốc 1..8)
   function spStat(key){ const r=st.spst&&st.spst.get(spKey(key)); if(!r) return {k:-1, d:'', r:null}; const k=+r[1]||0; return {k, d:k>0?fmtD(r[k+1]):'', r}; }
+  // (28/12/2026) tiến độ DỞ DANG theo mối (SPST r[11..16]: mối xưởng tổng / đã lắp / đã hàn · mối site tổng / đã lắp / đã hàn).
+  //   Người dùng: file monitoring đã có ngày cắt, lắp mà web chỉ ghi "Cutting done" -> ghi thêm "lắp 11/30 · hàn 8/30 mối".
+  //   Mức tình trạng (0..8) giữ nguyên: WS Fit-up / WS Welding chỉ khi MỌI mối xưởng đã có ngày.
+  function spProg(key){ const r=st.spst&&st.spst.get(spKey(key)); if (!r || r.length<17) return '';
+    const k=+r[1]||0, [n,f,w,sn,sf,sw]=r.slice(11,17).map(v=>+v||0);
+    if (k<3 && n && (f||w)) return `lắp ${f}/${n} · hàn ${w}/${n} mối`;                 // xưởng đang làm
+    if (k>=4 && k<8 && sn && (sf||sw)) return `site: lắp ${sf}/${sn} · hàn ${sw}/${sn} mối`;  // site đang làm
+    return ''; }
+  // chữ tình trạng đầy đủ: mức · ngày · tiến độ dở dang
+  const spTxt=key=>{ const s=spStat(key), o=spOf(s.k), pg=spProg(key); return o.n+(s.d?' · '+s.d:'')+(pg?' · '+pg:''); };
   // khối dữ liệu json nhỏ (SPST, ISOM): giải mã (nếu có mật khẩu) + giải nén
   async function chunkJson(d){
     const idx=await ensureIndex(), inf=idx.chunks.find(x=>x.d===d); if(!inf) return null;
@@ -1648,8 +1658,8 @@ void main(){
         `<button type="button" class="dwb3" data-dw="${esc(n)}" title="Xem bản vẽ ${esc(n)}">Bản vẽ</button></div>`; };
     // (15/12/2026) tình trạng từng spool của line (file monitoring piping)
     const spRows=(st.spLine.get(spKey(name))||[]).slice().sort((a,b)=>String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true}));
-    const spH=r=>{ const s=spStat(r[0]), o=spOf(s.k);
-      return `<div class="sp3"><span class="sw" style="background:${o.css}"></span><b>${esc(String(r[0]).slice(-3))}</b><span>${esc(o.n)}${s.d?` <small>· ${esc(s.d)}</small>`:''}</span></div>`; };
+    const spH=r=>{ const s=spStat(r[0]), o=spOf(s.k), pg=spProg(r[0]);
+      return `<div class="sp3"><span class="sw" style="background:${o.css}"></span><b>${esc(String(r[0]).slice(-3))}</b><span>${esc(o.n)}${s.d?` <small>· ${esc(s.d)}</small>`:''}${pg?` <small>· ${esc(pg)}</small>`:''}</span></div>`; };
     const pid=pidOf(name);
     const pidH = st.pid==null ? '<span class="na3">đang tải…</span>'
       : !st.pid ? '<span class="na3">chưa có dữ liệu</span>'
@@ -1690,7 +1700,11 @@ void main(){
     if (sp.length) h2+=`<div class="gh3">Drawing No (${sp.length})</div><div class="lst3">${sp.map(rowH).join('')}</div>`;
     if (st.spst===null) loadSpst();
     h2+=`<div class="gh3">Tình trạng spool${spRows.length?` (${spRows.length})`:''}</div>`+
-      (spRows.length ? `<div class="lst3 sps3">${spRows.map(spH).join('')}</div><div class="hint3">Trên 3D cả line tô theo spool chậm nhất. Xem đúng từng spool: bấm <b>Bản vẽ</b>.</div>`
+      (spRows.length ? `<div class="lst3 sps3">${spRows.map(spH).join('')}</div>`+(()=>{
+          // (28/12/2026) nói rõ vì sao màu line trên 3D có thể "chậm" hơn từng spool (người dùng: báo "chưa start" dù đã cắt / lắp)
+          const lc=Math.min(...spRows.map(r=>+r[1]||0)), lo=spOf(lc), nS=spRows.filter(r=>(+r[1]||0)>lc).length;
+          return `<div class="hint3">Trên 3D cả line là 1 ống trong model nên tô theo spool <b>chậm nhất</b>: <b>${esc(lo.n)}</b>`+
+            (nS?` (${nS}/${spRows.length} spool đã làm tới mức cao hơn, xem danh sách trên)`:'')+`. Xem đúng từng spool: bấm <b>Bản vẽ</b>.</div>`; })()
         : `<div class="na3" style="font-size:12.5px">${st.spst==null?'đang tải…':st.spst===false?'chưa có dữ liệu tình trạng trong bản này':'line này chưa có trong file monitoring piping'}</div>`);
     el.innerHTML=h2; el.hidden=false;
     el.querySelectorAll('.dwb3').forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDwg(b.dataset.dw); });
@@ -1982,7 +1996,7 @@ void main(){
       let sub='';
       if (x.c==='line') sub=`${esc(x.grp||'')} · có trên model`+(x.cnt&&x.cnt.s?` · ${x.cnt.s} drawing`:'');
       else if (x.c==='sp'){ const s=spStat(x.name), o=spOf(s.k);   // tình trạng + bản vẽ chứa spool
-        sub=`<span class="sw3" style="background:${o.css}"></span>${esc(o.n)}${s.d?' · '+esc(s.d):''} · ${esc(x.dw.replace(/^.*-(SD-\d+)$/i,'$1')||'?')}`+(dwRow(x.dw)?'':' · <b>chưa có tọa độ</b>'); }
+        sub=`<span class="sw3" style="background:${o.css}"></span>${esc(spTxt(x.name))} · ${esc(x.dw.replace(/^.*-(SD-\d+)$/i,'$1')||'?')}`+(dwRow(x.dw)?'':' · <b>chưa có tọa độ</b>'); }
       else { const r=x.r; sub=revTag(r)+`W ${fmt(+r[3])} · N ${fmt(+r[2])}`+(r[4]!=null&&r[4]!==''?` · U ${fmt(+r[4])}`:''); }
       return `<div class="it3${j===act?' on':''}" role="option" data-j="${j}"><span class="tg3 ${x.c}">${TAG[x.c]}</span><div><div class="nm3">${esc(x.disp||x.name)}</div><div class="sb3">${sub}</div></div></div>`;
     }
@@ -2146,7 +2160,7 @@ void main(){
       h+='</g>';
       // dòng ghi tình trạng: ngay dưới khung tên spool
       for (const k of keys){ const L=(g.l||{})[k]; if(!L) continue; const s=spStat(k), o=spOf(s.k);
-        const fs=Math.max(13, L[2]*1.05), t=o.n+(s.d?' · '+s.d:''), tw=t.length*fs*0.56+fs*1.6, x=L[0], y=L[1]+4;
+        const fs=Math.max(13, L[2]*1.05), t=spTxt(k), tw=t.length*fs*0.56+fs*1.6, x=L[0], y=L[1]+4;
         h+=`<g><rect x="${x}" y="${y}" width="${tw.toFixed(0)}" height="${(fs*1.5).toFixed(0)}" rx="4" fill="#fff" fill-opacity=".93" stroke="${o.css==='#FFFF00'||o.css==='#99FF00'?'#777':o.css}" stroke-width="2"/>`+
            `<rect x="${x+fs*0.35}" y="${y+fs*0.3}" width="${(fs*0.9).toFixed(1)}" height="${(fs*0.9).toFixed(1)}" fill="${o.css}" stroke="#333" stroke-width="1"/>`+
            `<text x="${x+fs*1.45}" y="${y+fs*1.1}" font-family="Arial,Helvetica,sans-serif" font-size="${fs.toFixed(1)}" font-weight="700" fill="#111">${svgEsc(t)}</text></g>`; }
@@ -2155,7 +2169,7 @@ void main(){
     // chú thích dưới ảnh: các spool trên tờ này
     const inf=st.spInfo?`Tình trạng theo ${esc(String(st.spInfo.file||''))} (ngày ${esc(fmtD(st.spInfo.date))})`:(st.spst===false?'Bản này chưa có dữ liệu tình trạng spool':'đang tải tình trạng…');
     dLeg.innerHTML = keys.length
-      ? `<span class="dl3">Spool trên tờ này:</span>`+keys.map(k=>{ const s=spStat(k), o=spOf(s.k); return `<span class="dc3" title="${esc(k)}"><span class="sw" style="background:${o.css}"></span><b>${esc(k.slice(-3))}</b> ${esc(o.n)}${s.d?' · '+esc(s.d):''}</span>`; }).join('')+`<span class="dl3 di3">${inf}</span>`
+      ? `<span class="dl3">Spool trên tờ này:</span>`+keys.map(k=>{ const s=spStat(k), o=spOf(s.k); return `<span class="dc3" title="${esc(k)}"><span class="sw" style="background:${o.css}"></span><b>${esc(k.slice(-3))}</b> ${esc(spTxt(k))}</span>`; }).join('')+`<span class="dl3 di3">${inf}</span>`
       : `<span class="dl3">Tờ này không có spool chế tạo (chỉ phụ kiện lắp dựng / không tách được đường ống).</span>`;
   }
   async function dShow(){
@@ -2414,7 +2428,7 @@ void main(){
   const SPC=(typeof APP_VARIANT!=='undefined'&&APP_VARIANT.color)||'#29A066';
   // 2 dòng của khung SPOOL trên 2D: số spool / tình trạng + số spool cùng bản vẽ
   function spLines(p){ const s=spStat(p.sp), o=spOf(s.k), L=spOnDw(p.name);
-    return ['SPOOL '+spDisp(p.sp), o.n+(s.d?' · '+s.d:'')+(L.length>1?` · bản vẽ có ${L.length} spool`:'')]; }
+    return ['SPOOL '+spDisp(p.sp), spTxt(p.sp)+(L.length>1?` · bản vẽ có ${L.length} spool`:'')]; }
   // nối các điểm của bản vẽ bằng cây ngắn nhất (Prim, khoảng cách 3D): bản vẽ có điểm đổi hướng không thành hình sao.
   //   P[0] = điểm đầu. Điểm có nhãn CONT./CONN. là ĐẦU MÚT thật của bản vẽ -> luôn là lá (không nối tiếp qua nó);
   //   chỉ điểm KHÔNG nhãn (đổi hướng giữa đường) mới làm điểm giữa. Lá = ĐIỂM CUỐI.
@@ -3184,7 +3198,7 @@ void main(){
               : 'Chưa ước tính được vị trí spool (bản vẽ không có bảng CUT PIPE LENGTH hoặc không khớp đường ống trong model): đoạn vẽ trên 2D là cả bản vẽ chứa spool này.')
             : 'Đang tính vị trí spool trên đường ống…'}</div>`;
       return `<div class="sp4"><div class="c"><span class="sw3" style="background:${o.css}"></span>${esc(spDisp(p.sp))}</div>`+
-        `<div class="g"><b>${esc(o.n)}</b>${s.d?' · '+esc(s.d):''}</div>`+
+        `<div class="g"><b>${esc(o.n)}</b>${s.d?' · '+esc(s.d):''}${spProg(p.sp)?' · '+esc(spProg(p.sp)):''}</div>`+
         `<div class="g">Thuộc bản vẽ <b>${esc(String(p.name))}</b>${Ls.length>1?' · cùng bản vẽ: '+Ls.map(r=>{ const k=spOf(spStat(r[0]).k);
           return `<span class="sw3" style="background:${k.css}" title="${esc(k.n)}"></span>${esc(spTail(r[0]))}`; }).join(' '):''}</div>`+pos+`</div>`; })();
     if (!R){   // bản vẽ chỉ có 1 tọa độ (không có điểm cuối)
