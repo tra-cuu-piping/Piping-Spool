@@ -1180,6 +1180,7 @@ void main(){
     spP=(async()=>{ try{
       const o=await chunkJson('SPST'); if(!o){ st.spst=false; return; }
       st.spst=new Map(o.rows.map(r=>[spKey(r[0]),r])); st.spInfo={date:o.report_date, file:o.file};
+      st.spW=o.w||null;   // (28/12/2026) mức từng mối hàn: { "<DRAWING NO>": { "<WeldNo>": 0 | 1 cắt | 2 lắp | 3 hàn | 7 lắp site | 8 hàn site } }
       st.spLine=new Map();
       for (const [k,r] of st.spst){ const m=/^(.*)-(\d{1,3})$/.exec(k); if(!m) continue; const L=st.spLine.get(m[1])||[]; L.push(r); st.spLine.set(m[1],L); }
       buildSpBufs();
@@ -2152,12 +2153,26 @@ void main(){
     let h='';
     if (on){
       // (15/12/2026) màu ống trong suốt 30% (đậm 70%) để vẫn thấy nét ống, mối hàn, kích thước bên dưới. Đổi DWG_ALPHA nếu cần.
-      const pw=g.pw||4, DWG_ALPHA=0.7;
+      const pw=g.pw||4, DWG_ALPHA=0.7, sw=(pw*2.6).toFixed(1);
       h+=`<g opacity="${DWG_ALPHA}">`;
-      for (const k of keys){ const a=(g.s||{})[k], o=spOf(spStat(k).k); let d=''; if(!a) continue;
-        for (let i=0;i<a.length;i+=4) d+=`M${a[i]} ${a[i+1]}L${a[i+2]} ${a[i+3]}`;
-        h+=`<path d="${d}" stroke="${o.css}" stroke-width="${(pw*2.6).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; }
+      // (28/12/2026) TÔ THEO TỪNG MỐI HÀN (file monitoring theo WeldNo): mỗi đoạn ống lấy màu của MỐI GẦN NHẤT trên bản vẽ
+      //   (mức = cao hơn giữa mức mối và mức cả spool). 2 mối ở 2 đầu 1 ống / phụ kiện đều có ngày -> cả đoạn đổi màu;
+      //   mới 1 mối -> nửa phía mối đó đổi màu. Không có vị trí mối (bản vẽ chưa tách được) -> tô cả spool như cũ.
+      const WL=st.spW && st.spW[spKey(e.k)], M=(g.m||[]).filter(m=>WL && WL[m[0]]!==undefined);
+      for (const k of keys){ const a=(g.s||{})[k]; if(!a) continue; const sk=spStat(k).k;
+        if (!M.length){ let d=''; for (let i=0;i<a.length;i+=4) d+=`M${a[i]} ${a[i+1]}L${a[i+2]} ${a[i+3]}`;
+          h+=`<path d="${d}" stroke="${spOf(sk).css}" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; continue; }
+        const byLv=new Map(), put=(lv,xa,ya,xb,yb)=>byLv.set(lv,(byLv.get(lv)||'')+`M${xa.toFixed(1)} ${ya.toFixed(1)}L${xb.toFixed(1)} ${yb.toFixed(1)}`);
+        const lvAt=(x,y)=>{ let bw=null, bd=260; for (const m of M){ const d=Math.hypot(m[1]-x,m[2]-y); if (d<bd){ bd=d; bw=m; } } return bw?Math.max(WL[bw[0]],sk):sk; };
+        for (let i=0;i<a.length;i+=4){ const x1=a[i], y1=a[i+1], x2=a[i+2], y2=a[i+3], n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/8));
+          let s0=0, lv0=lvAt(x1+(x2-x1)*0.5/n, y1+(y2-y1)*0.5/n);
+          for (let s=1;s<=n;s++){ const lv=s<n?lvAt(x1+(x2-x1)*(s+0.5)/n, y1+(y2-y1)*(s+0.5)/n):null;   // gộp các khúc nhỏ liền nhau cùng mức
+            if (s===n || lv!==lv0){ put(lv0, x1+(x2-x1)*s0/n, y1+(y2-y1)*s0/n, x1+(x2-x1)*s/n, y1+(y2-y1)*s/n); s0=s; lv0=lv; } } }
+        for (const [lv,d] of byLv) h+=`<path d="${d}" stroke="${spOf(lv).css}" stroke-width="${sw}" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>`; }
       h+='</g>';
+      // chấm tại từng mối đã có ngày (màu theo mức của mối)
+      for (const m of M){ const lv=WL[m[0]]; if (!(lv>0)) continue;
+        h+=`<circle cx="${m[1]}" cy="${m[2]}" r="${(pw*2.3).toFixed(1)}" fill="${spOf(lv).css}" stroke="#111" stroke-width="1.6"><title>Mối ${svgEsc(String(m[0]))}: ${svgEsc(spOf(lv).n)}</title></circle>`; }
       // dòng ghi tình trạng: ngay dưới khung tên spool
       for (const k of keys){ const L=(g.l||{})[k]; if(!L) continue; const s=spStat(k), o=spOf(s.k);
         const fs=Math.max(13, L[2]*1.05), t=spTxt(k), tw=t.length*fs*0.56+fs*1.6, x=L[0], y=L[1]+4;
@@ -2168,8 +2183,10 @@ void main(){
     dSvg.innerHTML=h; dSvg.style.display=on?'':'none';
     // chú thích dưới ảnh: các spool trên tờ này
     const inf=st.spInfo?`Tình trạng theo ${esc(String(st.spInfo.file||''))} (ngày ${esc(fmtD(st.spInfo.date))})`:(st.spst===false?'Bản này chưa có dữ liệu tình trạng spool':'đang tải tình trạng…');
+    const nM=(()=>{ const WL=st.spW && st.spW[spKey(e.k)]; return (g.m||[]).filter(m=>WL && WL[m[0]]!==undefined).length; })();
     dLeg.innerHTML = keys.length
-      ? `<span class="dl3">Spool trên tờ này:</span>`+keys.map(k=>{ const s=spStat(k), o=spOf(s.k); return `<span class="dc3" title="${esc(k)}"><span class="sw" style="background:${o.css}"></span><b>${esc(k.slice(-3))}</b> ${esc(spTxt(k))}</span>`; }).join('')+`<span class="dl3 di3">${inf}</span>`
+      ? `<span class="dl3">Spool trên tờ này:</span>`+keys.map(k=>{ const s=spStat(k), o=spOf(s.k); return `<span class="dc3" title="${esc(k)}"><span class="sw" style="background:${o.css}"></span><b>${esc(k.slice(-3))}</b> ${esc(spTxt(k))}</span>`; }).join('')+
+        (nM?`<span class="dl3 di3">Tô theo từng mối hàn (${nM} mối): đoạn ống lấy màu mối gần nhất · chấm = mối đã cắt / lắp / hàn</span>`:'')+`<span class="dl3 di3">${inf}</span>`
       : `<span class="dl3">Tờ này không có spool chế tạo (chỉ phụ kiện lắp dựng / không tách được đường ống).</span>`;
   }
   async function dShow(){
@@ -2744,8 +2761,29 @@ void main(){
       for (let k=0;k<ln.length;k++){ const [X,Y]=ln[k]; x1=Math.min(x1,X); x2=Math.max(x2,X); y1=Math.min(y1,Y); y2=Math.max(y2,Y);
         if (k){ const [X0,Y0]=ln[k-1], L=Math.hypot(X-X0,Y-Y0), n=Math.max(1,Math.ceil(L/Math.max(OD,80)));   // vết để khung chữ né đường
           for (let s=0;s<n;s++) trace.push([X0+(X-X0)*s/n, Y0+(Y-Y0)*s/n]); } else trace.push([X,Y]); } }
+    // (28/12/2026) ỐNG THẲNG THẬT trong model (đã gộp ống cùng trục nằm sát nhau, bỏ trùng) nằm trên đường đi của bản vẽ:
+    //   chiều dài khớp bảng CUT PIPE LENGTH tới vài mm (1272: 1540/1538, 640/641, 960/958) -> fitSpools đặt spool ĐÚNG vị trí ống.
+    const pp=[];
+    { const routesW=l3, near=q=>routesW.some(pl=>pl.some((v,k)=>k>0 && dSeg3(q,pl[k-1],v)<0.6*OD));
+      // 1. bỏ trùng: 2 nhóm cạnh của CÙNG 1 mặt trụ (cạnh dọc / cạnh chéo) chồng nhau > nửa đoạn ngắn -> 1 ống
+      const axes=[];   // {d, a0, at:[{t0,t1}]} - mỗi trục 1 dãy ống
+      const ps=pieces.map(p=>({a:p.a, b:p.b})).sort((x,y)=>d3(y.a,y.b)-d3(x.a,x.b));
+      for (const p of ps){ const L=d3(p.a,p.b); if (L<30) continue; const d=sub3(p.b,p.a).map(x=>x/L);
+        let A=axes.find(X=>Math.abs(dot3(X.d,d))>0.9986 && d3(p.a,add3(X.a0,X.d,dot3(sub3(p.a,X.a0),X.d)))<0.25*OD);
+        if (!A){ A={d, a0:p.a, at:[]}; axes.push(A); }
+        const ua=dot3(sub3(p.a,A.a0),A.d), ub=dot3(sub3(p.b,A.a0),A.d), lo=Math.min(ua,ub), hi=Math.max(ua,ub);
+        const T=A.at.find(t=>Math.min(hi,t.t1)-Math.max(lo,t.t0) > 0.5*Math.min(hi-lo,t.t1-t.t0));
+        if (T){ T.t0=Math.min(T.t0,lo); T.t1=Math.max(T.t1,hi); } else A.at.push({t0:lo, t1:hi}); }
+      // 2. ống nằm sát nhau trên cùng trục (hở <= 10 mm) = 1 chuỗi: có thể là 1 ống bị lưới chia khúc HOẶC 2 ống hàn đối đầu
+      //    -> fitSpools thử khớp chiều dài với từng đoạn con liên tiếp của chuỗi
+      const w=v=>[v[0]+o[0],v[1]+o[1],v[2]+o[2]]; let ch=0;
+      for (const A of axes){ A.at.sort((x,y)=>x.t0-y.t0); let k=0;
+        A.at.forEach((t,i)=>{ if (i && t.t0-A.at[i-1].t1>10){ ch++; k=0; }
+          const a=w(add3(A.a0,A.d,t.t0)), b=w(add3(A.a0,A.d,t.t1));
+          if (near(lerp3(a,b,0.5))) pp.push({a, b, L:t.t1-t.t0, ch, k:k++}); });
+        ch++; } }
     // exact = mọi nhánh lấy từ trục model; unsure = còn chỗ chưa khớp ISO -> vẽ nét đứt + ghi chú "chỉ tham khảo"
-    return {lines, l3, box:[x1,y1,x2,y2], od:OD, trace, exact:[...pick.values()].every(P=>P.src==='g'), unsure:unsure.length?unsure:null,
+    return {lines, l3, pp, box:[x1,y1,x2,y2], od:OD, trace, exact:[...pick.values()].every(P=>P.src==='g'), unsure:unsure.length?unsure:null,
       src:[...pick.values()].map(P=>P.src).join(''), dbg:{n:pieces.length, runs:runs.length, L:dbgL}};
   }
   // tính đường đi của nhiều bản vẽ (tìm theo Line) dần dần, không làm đứng trang: mỗi lượt ~60 ms rồi vẽ lại
@@ -2804,6 +2842,72 @@ void main(){
         runs.push({pi, a:P[i-1], b:P[i], L, tb, te, av:Math.max(0,L-tb-te)}); } });
     if (!runs.length) return null;
     const pcs=[...cut].sort((a,b)=>a.n-b.n).map(c=>({...c, l:Math.max(0,(c.len||0)-(c.ex||0))}));
+    const at=(ri,t)=>lerp3(runs[ri].a,runs[ri].b,t), toWNU=v=>({W:W0-v[0], N:v[1]+N0, U:v[2]});
+    // ---- (28/12/2026) ĐIỂM CHIA SPOOL THEO ỐNG THẬT (người dùng: "file Excel cũng lấy data từ bản vẽ, marking lại đường bao cho
+    //   đúng với điểm phân chia"). Ống cắt <-> ống thẳng trong model theo CHIỀU DÀI (± max(6 mm, 0,4 %)) -> spool nằm đúng chỗ ống
+    //   của nó; chỗ chia 2 spool = giữa phụ kiện nối 2 spool (co / van / mặt bích, phụ kiện thuộc spool nào ISO không ghi).
+    //   Bản vẽ chỉ có 1 spool: spool = cả bản vẽ. Không khớp hết -> cách ước tính cũ (quy hoạch động) bên dưới.
+    const polyIdx=[...new Set(runs.map(r=>r.pi))], cumL=[];
+    { let s=0, pi=-1; runs.forEach((r,ri)=>{ if (r.pi!==pi){ pi=r.pi; s=0; } cumL[ri]=s; s+=r.L; }); }
+    const polyEnd=pi=>{ const ri=runs.map((_,i)=>i).filter(i=>runs[i].pi===pi).pop(); return cumL[ri]+runs[ri].L; };
+    const rtOf=(pi,s)=>{ const rs=runs.map((_,i)=>i).filter(i=>runs[i].pi===pi);
+      for (const ri of rs) if (s<=cumL[ri]+runs[ri].L+1e-6) return {ri, t:runs[ri].L?Math.min(1,Math.max(0,(s-cumL[ri])/runs[ri].L)):0};
+      return {ri:rs[rs.length-1], t:1}; };
+    const projR=(p,pi)=>{ let best=null; runs.forEach((r,ri)=>{ if (pi!==undefined && r.pi!==pi) return;
+      const ab=sub3(r.b,r.a), L2=dot3(ab,ab)||1, t=Math.max(0,Math.min(1,dot3(sub3(p,r.a),ab)/L2)), dd=d3(p,lerp3(r.a,r.b,t));
+      if (!best||dd<best.d) best={ri,t,d:dd}; }); return best; };
+    let iv=null, how='', why='';   // spool -> {sp, parts:[{pi, s0, s1}]} · why: lý do không khớp (để soát)
+    const spSet=new Set(pcs.map(c=>spKey(c.sp)));
+    if (spSet.size===1){ const k=[...spSet][0]; iv=new Map([[k,{sp:pcs[0].sp, parts:polyIdx.map(pi=>({pi, s0:0, s1:polyEnd(pi)}))}]]); how='1spool'; }
+    else if (G.pp && G.pp.length){
+      // ứng viên = mọi đoạn con liên tiếp của 1 chuỗi ống cùng trục (1 ống bị lưới chia khúc / 2 ống hàn đối đầu)
+      const C=[], byCh=new Map(); for (const q of G.pp){ if (!byCh.has(q.ch)) byCh.set(q.ch,[]); byCh.get(q.ch).push(q); }
+      for (const L of byCh.values()){ L.sort((x,y)=>x.k-y.k);
+        for (let i=0;i<L.length;i++) for (let j=i;j<L.length && j<i+8;j++) C.push({a:L[i].a, b:L[j].b, L:d3(L[i].a,L[j].b), ids:L.slice(i,j+1)}); }
+      const pairs=[];
+      pcs.forEach((c,ci)=>{ const tl=Math.max(6,0.004*c.len); C.forEach((q,mi)=>{ const e=Math.min(Math.abs(q.L-c.len), c.ex?Math.abs(q.L-c.l):1e9); if (e<=tl) pairs.push([e,ci,mi]); }); });
+      pairs.sort((x,y)=>x[0]-y[0]);
+      const used=new Set(), mt=new Map();
+      for (const [e,ci,mi] of pairs){ if (mt.has(ci)) continue; const q=C[mi]; if (q.ids.some(x=>used.has(x))) continue; mt.set(ci,q); q.ids.forEach(x=>used.add(x)); }
+      // khớp một phần: mọi spool phải có >= 1 ống khớp và khớp >= 2/3 số ống cắt (ống ngắn lưới không nhận ra) -> vẫn ghi "≈"
+      const spHas=new Set([...mt.keys()].map(ci=>spKey(pcs[ci].sp)));
+      const part=mt.size<pcs.length && mt.size>=Math.ceil(pcs.length*2/3) && [...spSet].every(k=>spHas.has(k));
+      if (mt.size<pcs.length && !part) why=`khớp ${mt.size}/${pcs.length} ống cắt`;
+      if (mt.size===pcs.length || part){
+        let ok=true; const P2=[];
+        pcs.forEach((c,ci)=>{ const q=mt.get(ci); if (!q) return;
+          // chọn nhánh theo GIỮA ống, rồi chiếu 2 đầu lên đúng nhánh đó (ống sát chỗ tê không bị tách 2 nhánh)
+          const pm=projR(lerp3(q.a,q.b,0.5)), pi=pm?runs[pm.ri].pi:undefined, pa=projR(q.a,pi), pb=projR(q.b,pi);
+          if (!pm || !pa || !pb || pm.d>0.6*OD || pa.d>1.2*OD || pb.d>1.2*OD){ ok=false; why=`ống <${c.n}> lệch đường ${Math.round(Math.max(pm?pm.d:0,pa?pa.d:0,pb?pb.d:0))} mm`; return; }
+          const sa=cumL[pa.ri]+pa.t*runs[pa.ri].L, sb=cumL[pb.ri]+pb.t*runs[pb.ri].L; P2.push({c, pi, s0:Math.min(sa,sb), s1:Math.max(sa,sb)}); });
+        if (ok){
+          // ống cắt dài bằng nhau (khớp lẫn chỗ cho nhau): xếp lại theo thứ tự số đoạn <n> dọc đường đi
+          const key=x=>x.pi*1e7+x.s0, mn=P2.reduce((s,x)=>s+x.c.n,0)/P2.length, mk=P2.reduce((s,x)=>s+key(x),0)/P2.length;
+          const dir=P2.reduce((s,x)=>s+(x.c.n-mn)*(key(x)-mk),0)>=0?1:-1, done=new Set();
+          for (const x of P2){ if (done.has(x)) continue; const tl=Math.max(6,0.004*x.c.len), grp=P2.filter(y=>Math.abs(y.c.len-x.c.len)<=tl);
+            grp.forEach(y=>done.add(y)); if (grp.length<2) continue;
+            const slots=grp.map(y=>({pi:y.pi,s0:y.s0,s1:y.s1})).sort((u,v)=>dir*(key(u)-key(v))), cs=grp.map(y=>y.c).sort((u,v)=>u.n-v.n);
+            grp.sort((u,v)=>u.c.n-v.c.n).forEach((y,i)=>{ y.c=cs[i]; Object.assign(y,slots[i]); }); }
+          iv=new Map(); how=part?'motphan':'khop'; if (part) why=`khớp ${mt.size}/${pcs.length} ống cắt`;
+          for (const pi of polyIdx){ const L=P2.filter(x=>x.pi===pi).sort((x,y)=>x.s0-y.s0); if (!L.length) continue;
+            const gs=[]; for (const x of L){ const k=spKey(x.c.sp), g=gs[gs.length-1]; if (g && g.k===k) g.s1=Math.max(g.s1,x.s1); else gs.push({k, sp:x.c.sp, s0:x.s0, s1:x.s1}); }
+            gs.forEach((g,i)=>{ const s0=i?(gs[i-1].s1+g.s0)/2:0, s1=i<gs.length-1?(g.s1+gs[i+1].s0)/2:polyEnd(pi);
+              if (!iv.has(g.k)) iv.set(g.k,{sp:g.sp, parts:[]}); iv.get(g.k).parts.push({pi, s0, s1}); }); } }
+      }
+    }
+    if (iv){
+      const byK=new Map();
+      for (const [k,v] of iv){ const segs=[]; let A=null, B=null;
+        for (const pt of v.parts){ const A0=rtOf(pt.pi,pt.s0), B0=rtOf(pt.pi,pt.s1); if (!A) A=A0; B=B0; let cur=[];
+          for (let ri=A0.ri; ri<=B0.ri; ri++){ const ta=ri===A0.ri?A0.t:0, tb=ri===B0.ri?B0.t:1, pa=at(ri,ta), pb=at(ri,tb);
+            if (!cur.length) cur.push([pa[0],pa[1]]); cur.push([pb[0],pb[1]]); }
+          if (cur.length>1) segs.push(cur); }
+        let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+        for (const s of segs) for (const q of s){ x1=Math.min(x1,q[0]); x2=Math.max(x2,q[0]); y1=Math.min(y1,q[1]); y2=Math.max(y2,q[1]); }
+        byK.set(k,{sp:v.sp, ns:pcs.filter(c=>spKey(c.sp)===k).map(c=>c.n), a:toWNU(at(A.ri,A.t)), b:toWNU(at(B.ri,B.t)), segs, box:[x1,y1,x2,y2], ok:segs.length>0,
+          exact:how==='motphan'?'':how, how, why}); }
+      return {ok:true, byK, how};
+    }
     const tol=Math.max(OD,60);
     const runCost=(r,sum)=>{ const sl=r.av-sum; return sl>=-tol ? sl*sl : 1e3*(sl+tol)*(sl+tol)+tol*tol; };
     // quy hoạch động: n đoạn ống theo thứ tự -> m đoạn thẳng theo thứ tự, mỗi đoạn thẳng nhận 1 dãy liên tiếp
@@ -2825,8 +2929,7 @@ void main(){
     if (over>0.3*sumL){ console.warn('Không xếp được đoạn ống cắt', name, 'dư', Math.round(over), 'tổng', Math.round(sumL), 'đoạn thẳng', runs.map(r=>Math.round(r.av)).join(',')); return {ok:false}; }
     // từng spool: dãy đoạn ống theo thứ tự trên đường đi
     const seq=S0.order.map(c=>c.n), byK=new Map();
-    for (const c of S0.order){ const k=spKey(c.sp); const o=byK.get(k)||{sp:c.sp, ns:[]}; o.ns.push(c.n); byK.set(k,o); }
-    const at=(ri,t)=>lerp3(runs[ri].a,runs[ri].b,t), toWNU=v=>({W:W0-v[0], N:v[1]+N0, U:v[2]});
+    for (const c of S0.order){ const k=spKey(c.sp); const o=byK.get(k)||{sp:c.sp, ns:[], exact:'', why}; o.ns.push(c.n); byK.set(k,o); }
     for (const o of byK.values()){
       const ps=o.ns.map(n=>pos.get(n)).filter(Boolean); if (!ps.length){ o.ok=false; continue; }
       const f=ps[0], l=ps[ps.length-1], first=seq[0]===o.ns[0], last=seq[seq.length-1]===o.ns[o.ns.length-1];
@@ -3073,8 +3176,9 @@ void main(){
     { const t=String(p.name), x=M[0].x, y=M[0].y;   // tên bản vẽ cạnh điểm đầu bản vẽ
       putLbl([[x-10,y+10,t,'right','top',11],[x+10,y+10,t,'left','top',11],[x-10,y-10,t,'right','bottom',11],[x+10,y-10,t,'left','bottom',11]],placed,C.ink,C.panel); }
     const tl=spTail(spDisp(p.sp)), xm=(xa+xb)/2, ym=(ya+yb)/2;
-    runBox(xa,ya,unitV(xa-xm,ya-ym,-.7,-.7),`ĐẦU SPOOL ${tl} ≈`,cTxt(a),SPC,placed,Wd,Hd);
-    runBox(xb,yb,unitV(xb-xm,yb-ym,.7,.7),`CUỐI SPOOL ${tl} ≈`,cTxt(b),SPC,placed,Wd,Hd);
+    const ap=SP.exact?'':' ≈';   // ≈ chỉ khi vị trí là ước tính (không khớp được ống thật)
+    runBox(xa,ya,unitV(xa-xm,ya-ym,-.7,-.7),`ĐẦU SPOOL ${tl}${ap}`,cTxt(a),SPC,placed,Wd,Hd);
+    runBox(xb,yb,unitV(xb-xm,yb-ym,.7,.7),`CUỐI SPOOL ${tl}${ap}`,cTxt(b),SPC,placed,Wd,Hd);
     const l=spLines(p); runBox(xm,ym,unitV(-(yb-ya),xb-xa,0,-1),l[0],l[1],SPC,placed,Wd,Hd);
   }
   // (28/12/2026) LINE: đường đi gộp của mọi Drawing No; đầu line (điểm đang xem) + các đầu mút khác của line (khung tọa độ,
@@ -3191,8 +3295,12 @@ void main(){
     // (27/12/2026) tìm theo spool: phần SPOOL (tình trạng, các spool cùng bản vẽ) đặt trên phần tọa độ của bản vẽ
     //   (28/12/2026) + điểm đầu / điểm cuối spool ƯỚC TÍNH từ bảng CUT PIPE LENGTH
     const spH=!p.sp ? '' : (()=>{ const s=spStat(p.sp), o=spOf(s.k), Ls=spOnDw(p.name);
-      const pos=SP ? `<div class="runs3">`+row('Điểm đầu spool ≈',SP.a,'s')+row('Điểm cuối spool ≈',SP.b,'s')+`</div>`+
-          `<div class="hint3">≈ ước tính: các đoạn ống cắt trong bảng CUT PIPE LENGTH (LENGTH − EXTRA) xếp lần lượt dọc đường đi của ống trong model (trừ phần co ở chỗ rẽ).</div>`
+      const ap=SP&&SP.exact?'':' ≈';
+      const pos=SP ? `<div class="runs3">`+row('Điểm đầu spool'+ap,SP.a,'s')+row('Điểm cuối spool'+ap,SP.b,'s')+`</div>`+
+          `<div class="hint3">${SP.exact==='1spool' ? 'Bản vẽ chỉ có 1 spool: spool là cả bản vẽ (từ điểm đầu tới điểm cuối bản vẽ).'
+            : SP.exact==='khop' ? 'Vị trí spool theo ống thật: từng đoạn ống cắt (bảng CUT PIPE LENGTH) khớp đúng 1 ống trong model (chiều dài lệch vài mm). Chỗ chia 2 spool đặt ở giữa phụ kiện nối 2 spool (co / van / mặt bích).'
+            : SP.how==='motphan' ? `≈ ${esc(SP.why)} trong model; ống còn lại lưới model không nhận ra nên chỗ chia spool có thể lệch tới 1 đoạn ống ngắn. Chỗ chia đặt giữa phụ kiện nối 2 spool.`
+            : '≈ ước tính: các đoạn ống cắt trong bảng CUT PIPE LENGTH (LENGTH − EXTRA) xếp lần lượt dọc đường đi của ống trong model (trừ phần co ở chỗ rẽ) - chưa khớp được từng đoạn với ống trong model.'}</div>`
         : `<div class="hint3">${SP===false ? ((()=>{ const G=R&&geoMem.get(skey(p.name)); return G&&G.unsure; })()
               ? 'Chưa ước tính vị trí spool vì đường đi trên 2D của bản vẽ chưa khớp hết với ISO (tránh chỉ sai chỗ): đoạn vẽ là cả bản vẽ chứa spool này.'
               : 'Chưa ước tính được vị trí spool (bản vẽ không có bảng CUT PIPE LENGTH hoặc không khớp đường ống trong model): đoạn vẽ trên 2D là cả bản vẽ chứa spool này.')
