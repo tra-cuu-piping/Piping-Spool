@@ -1182,18 +1182,23 @@ void main(){
       st.spst=new Map(o.rows.map(r=>[spKey(r[0]),r])); st.spInfo={date:o.report_date, file:o.file};
       st.spW=o.w||null;   // (28/12/2026) mức từng mối hàn: { "<DRAWING NO>": { "<WeldNo>": 0 | 1 cắt | 2 lắp | 3 hàn | 7 lắp site | 8 hàn site } }
       st.spLine=new Map();
-      for (const [k,r] of st.spst){ const m=/^(.*)-(\d{1,3})$/.exec(k); if(!m) continue; const L=st.spLine.get(m[1])||[]; L.push(r); st.spLine.set(m[1],L); }
+      // (29/12/2026) nhận cả spool có hậu tố chữ (…-01A)
+      for (const [k,r] of st.spst){ const m=/^(.*)-(\d{1,3}[A-Z]?)$/.exec(k); if(!m) continue; const L=st.spLine.get(m[1])||[]; L.push(r); st.spLine.set(m[1],L); }
       buildSpBufs();
     }catch(e){ console.warn('Không tải được tình trạng spool',e); st.spst=false; }
       try{ renderSpStat(); }catch(e){} try{ if(st.sel) showCard(st.sel); }catch(e){} st.dirty=true; loop(); })();
     return spP;
   }
   // mã tình trạng của 1 line (ống P): spool chậm nhất; line không có spool trong file -> -1
-  function lineCode(name){ const L=st.spLine.get(spKey(name)); if(!L||!L.length) return -1; let m=99; for (const r of L) m=Math.min(m,+r[1]||0); return m; }
+  // (29/12/2026) show = các mức đang tích: chỉ xét spool có mức nằm trong đó -> tích riêng "Cutting done" thì hiện MỌI line
+  //   có spool đã cắt (trước đây line 1351 có 3 spool đã cắt + 2 chưa làm bị xếp "Not started" nên không hiện). null = ẩn.
+  function lineCode(name, show){ const L=st.spLine.get(spKey(name)); if(!L||!L.length) return (!show||show.has(-1))?-1:null;
+    let m=99; for (const r of L){ const k=+r[1]||0; if(show && !show.has(k)) continue; m=Math.min(m,k); } return m===99?null:m; }
   function buildSpBufs(){
     const c=st.ch.P, gl=st.gl; if(!c||!c.idxKeep||!st.spst||!gl) return;
     const n=c.meta.name.length; c.scode=new Int8Array(n); const lists=SPS.map(()=>[]), tot=SPS.map(()=>0);
-    for (let i=0;i<n;i++){ const k=lineCode(c.meta.name[i]); c.scode[i]=k; lists[k+1].push(i); tot[k+1]+=c.oCnt[i]; }
+    // c.scode: mức THẬT của line (màu khi đang chọn/tìm line); nhóm vẽ "tất cả": theo các mức đang tích
+    for (let i=0;i<n;i++){ c.scode[i]=lineCode(c.meta.name[i]); const k=lineCode(c.meta.name[i], st.spShow); if(k==null) continue; lists[k+1].push(i); tot[k+1]+=c.oCnt[i]; }
     if (c.sb) c.sb.forEach(s=>s.buf&&gl.deleteBuffer(s.buf));
     c.sb=SPS.map((s,j)=>{ const a=new Uint32Array(tot[j]); let p=0; for (const i of lists[j]){ a.set(c.idxKeep.subarray(c.oStart[i],c.oStart[i]+c.oCnt[i]),p); p+=c.oCnt[i]; }
       let buf=null; if (a.length){ buf=gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a,gl.STATIC_DRAW); }
@@ -2087,9 +2092,9 @@ void main(){
         `<span class="sw" style="background:${s.css}"></span><span>${esc(s.n)}</span><small>${n==null?'':n.toLocaleString('en-US')}</small></label>`; }).join('')}</div>`+
       `<div class="btns"><button type="button" class="btn" id="spAll">Chọn hết</button><button type="button" class="btn" id="spNone">Bỏ hết</button></div>`+
       `<div class="hint3">Số bên phải là lũy kế: số spool đã đạt mức đó <b>trở lên</b>. Mối FW/FFW (lắp/hàn tại site) không xét ở bước xưởng. Support không tô màu.</div>`+
-      `<div class="hint3">3D: mỗi ống là cả 1 line → tô theo spool chậm nhất. Bản vẽ ISO (nút <b>Bản Vẽ</b>) tô đúng từng spool.</div>`+
+      `<div class="hint3">3D: mỗi ống là cả 1 line → tô theo spool chậm nhất <b>trong các mức đang tích</b> (tích riêng 1 mức = hiện mọi line có spool ở mức đó). Bản vẽ ISO (nút <b>Bản Vẽ</b>) tô đúng từng spool.</div>`+
       `<div class="hint3">Dữ liệu: ${esc(String(st.spInfo.file||''))} · ngày ${esc(fmtD(st.spInfo.date))} · ${st.spst.size.toLocaleString('en-US')} spool</div>`;
-    const upd=()=>{ saveSp(); st.dirty=true; loop(); };
+    const upd=()=>{ saveSp(); buildSpBufs(); st.dirty=true; loop(); };   // (29/12/2026) đổi mức đang tích -> xếp lại line theo các mức đó
     $('spOn').onchange=e=>{ st.spOn=e.target.checked?1:0; renderSpStat(); upd(); dwgRedraw(); };
     spEl.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{ const k=+i.dataset.k; i.checked?st.spShow.add(k):st.spShow.delete(k); upd(); });
     $('spAll').onclick=()=>{ st.spShow=new Set(SPS.map(s=>s.k)); renderSpStat(); upd(); };
